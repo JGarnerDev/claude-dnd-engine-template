@@ -4,6 +4,7 @@
 #   Markdown          markdownlint-cli2 --fix                 never blocks
 #   JS/TS/CSS/HTML    prettier --write, then oxlint --fix     blocks on oxlint errors
 #   Python            ruff format, then ruff check --fix      blocks on ruff errors
+#   Task notes        notes-kit tasks --check                 blocks on task frontmatter or TODO.md links
 # A missing tool skips its step with a note.
 # Setup, once per clone: git config core.hooksPath .githooks
 # Tools: npm i -g markdownlint-cli2@0.13.0; prettier and oxlint are devDependencies (npm install);
@@ -69,8 +70,23 @@ if staged '*.py'; then
   fi
 fi
 
+# Task notes: frontmatter, and a TODO.md line linking each (.claude/commands/todo.md).
+# notes-kit comes from a ../notes-kit clone when there is one, else this project's uv dependencies.
+if [ -d tasks ]; then
+  project=$(basename "$(pwd)")
+  if ! command -v uv >/dev/null 2>&1; then
+    echo "pre-commit: uv not found; skipping the task check (install uv)" >&2
+  elif [ -d ../notes-kit ]; then
+    uv run --quiet --project ../notes-kit notes-kit tasks . --project "$project" --check || status=1
+  elif grep -q '"notes-kit' pyproject.toml 2>/dev/null; then
+    uv run --quiet notes-kit tasks . --project "$project" --check || status=1
+  else
+    echo "pre-commit: notes-kit not found; skipping the task check" >&2
+  fi
+fi
+
 if [ "$status" -ne 0 ]; then
-  echo "pre-commit: lint errors above block this commit. Fix them, then add how to avoid each" >&2
+  echo "pre-commit: lint or task errors above block this commit. Fix them, then add how to avoid each" >&2
   echo "pre-commit: one to .claude/rules/LINT.md." >&2
 fi
 exit "$status"
