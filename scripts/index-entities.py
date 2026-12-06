@@ -1,8 +1,15 @@
 #!/usr/bin/env python3
+# /// script
+# requires-python = "==3.13.*"
+# dependencies = ["chromadb>=1.5,<2"]
+# ///
+# NOTE: pinned to Python 3.13 via PEP-723 because chromadb depends on the Pydantic V1
+# compat layer, which Pydantic dropped on Python 3.14+ (chroma-core/chroma #5996, #6546).
+# The rest of the repo stays on 3.14; `uv run` builds an isolated 3.13 env for this script.
 # consumers: CLAUDE.md, README.md, .claude/commands/session.md, .claude/commands/transition.md -- update these if usage, flags, or output format change.
 """
 index-entities.py -- Build/update the Chroma vector index from entity markdown files.
-Usage: python scripts/index-entities.py [--dirs data historian scheduler] [--reset]
+Usage: python scripts/index-entities.py [--dirs data historian scheduler spitball] [--reset]
 """
 
 import argparse
@@ -93,7 +100,7 @@ def main():
     parser = argparse.ArgumentParser(
         description="Index entity markdown files into Chroma vector store"
     )
-    parser.add_argument("--dirs", nargs="+", default=["data", "historian", "scheduler"])
+    parser.add_argument("--dirs", nargs="+", default=["data", "historian", "scheduler", "spitball"])
     parser.add_argument(
         "--reset", action="store_true", help="Delete and rebuild index from scratch"
     )
@@ -181,7 +188,7 @@ def main():
     # Prune orphans: upsert never removes docs for deleted/renamed files, so stale
     # entries linger and pollute search results. Only safe on a full default run —
     # a partial --dirs run would wrongly delete the other dirs' docs.
-    if set(args.dirs) == {"data", "historian", "scheduler"}:
+    if set(args.dirs) == {"data", "historian", "scheduler", "spitball"}:
         existing = set(collection.get(include=[])["ids"])
         stale = existing - indexed_ids
         if stale:

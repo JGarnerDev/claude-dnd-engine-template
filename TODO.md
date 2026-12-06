@@ -111,9 +111,86 @@ Run `/commands` any time for the full list. The world keeps growing from play �
 
 *Not campaign setup: Jeff's housekeeping to keep this template in step with the engine. One line per item; notes in `tasks/`.*
 
-**Next:** the next `/sync`, once Jeff decides the `data/` exclusions and whether `notes-kit` goes public.
+**Next:** clear the stale files below (engine 0.134.0 synced 2026-12-06), then the jeff-ui check.
 
 - [ ] Port the PowerShell→Python script migration here: [`tasks/py-migration-sync.md`](tasks/py-migration-sync.md)
 - [ ] Check template users can install jeff-ui from GitHub Packages before syncing `app/**`: [`tasks/sync-jeff-ui.md`](tasks/sync-jeff-ui.md)
-- [ ] Exclude the engine's campaign files in `data/` from `.template-sync`, waits on Jeff: [`tasks/sync-data-exclusions.md`](tasks/sync-data-exclusions.md)
-- [ ] Make `scripts/validate.py` runnable (needs `notes-kit`), waits on Jeff: [`tasks/validator-notes-kit.md`](tasks/validator-notes-kit.md)
+
+## Cleanup — Stale Files to Remove
+
+*Files the engine no longer ships. Delete each once checked.*
+
+- [ ] `.claude/commands/entity-ingest.md` — removed from sync
+- [ ] `app/components/charts/_common/common.css` — removed from sync
+- [ ] `app/components/charts/_common/components/controls.css` — removed from sync
+- [ ] `app/components/charts/_common/components/controls.spec.ts` — removed from sync
+- [ ] `app/components/charts/_common/components/controls.ts` — removed from sync
+- [ ] `app/components/charts/_common/components/filterbar.css` — removed from sync
+- [ ] `app/components/charts/_common/components/filterbar.spec.ts` — removed from sync
+- [ ] `app/components/charts/_common/components/filterbar.ts` — removed from sync
+- [ ] `app/components/charts/_common/components/savedviews.css` — removed from sync
+- [ ] `app/components/charts/_common/components/savedviews.spec.ts` — removed from sync
+- [ ] `app/components/charts/_common/components/savedviews.ts` — removed from sync
+- [ ] `app/components/charts/_common/components/settingspanel.css` — removed from sync
+- [ ] `app/components/charts/_common/components/settingspanel.spec.ts` — removed from sync
+- [ ] `app/components/charts/_common/components/settingspanel.ts` — removed from sync
+- [ ] `app/components/charts/_common/helpers/cluster.spec.ts` — removed from sync
+- [ ] `app/components/charts/_common/helpers/cluster.ts` — removed from sync
+- [ ] `app/components/charts/_common/helpers/weight.spec.ts` — removed from sync
+- [ ] `app/components/charts/_common/helpers/weight.ts` — removed from sync
+- [ ] `app/components/charts/swimlane/helpers/swimlane-layout.spec.ts` — removed from sync
+- [ ] `app/components/charts/swimlane/helpers/swimlane-layout.ts` — removed from sync
+- [ ] `app/components/charts/swimlane/helpers/tracks.spec.ts` — removed from sync
+- [ ] `app/components/charts/swimlane/helpers/tracks.ts` — removed from sync
+- [ ] `app/components/charts/swimlane/swimlane.css` — removed from sync
+- [ ] `app/components/charts/swimlane/swimlane.spec.ts` — removed from sync
+- [ ] `app/components/charts/swimlane/swimlane.ts` — removed from sync
+- [ ] `app/components/charts/timeline/helpers/labels.spec.ts` — removed from sync
+- [ ] `app/components/charts/timeline/helpers/labels.ts` — removed from sync
+- [ ] `app/components/charts/timeline/helpers/lanes.spec.ts` — removed from sync
+- [ ] `app/components/charts/timeline/helpers/lanes.ts` — removed from sync
+- [ ] `app/components/charts/timeline/helpers/layout.spec.ts` — removed from sync
+- [ ] `app/components/charts/timeline/helpers/layout.ts` — removed from sync
+- [ ] `app/components/charts/timeline/timeline.css` — removed from sync
+- [ ] `app/components/charts/timeline/timeline.spec.ts` — removed from sync
+- [ ] `app/components/charts/timeline/timeline.ts` — removed from sync
+- [ ] `app/globals.d.ts` — removed from sync
+- [ ] `app/pages/demo/build-entry.ts` — removed from sync
+- [ ] `app/pages/demo/dist/timeline.html` — removed from sync
+- [ ] `app/pages/demo/harness.spec.ts` — removed from sync
+- [ ] `app/pages/demo/index.html` — removed from sync
+- [ ] `app/pages/demo/sample-data.ts` — removed from sync
+- [ ] `app/pages/demo/timeline.html` — removed from sync
+- [ ] `app/pages/home/main.ts` — removed from sync
+- [ ] `app/pages/home/view.css` — removed from sync
+- [ ] `app/pages/home/view.spec.ts` — removed from sync
+- [ ] `app/pages/home/view.ts` — removed from sync
+- [ ] `app/vite.config.js` — removed from sync
+- [ ] `data/backgrounds/Acolyte.md` — removed from sync
+- [ ] `data/backgrounds/Noble.md` — removed from sync
+- [ ] `scripts/contribution-balance.ps1` — removed from sync
+- [ ] `scripts/count-markers.ps1` — removed from sync
+- [ ] `scripts/entity-graph.ps1` — removed from sync
+- [ ] `scripts/free-entities.ps1` — removed from sync
+- [ ] `scripts/inventory-brief.ps1` — removed from sync
+- [ ] `scripts/location-entities.ps1` — removed from sync
+- [ ] `scripts/map-common.ps1` — removed from sync
+- [ ] `scripts/map-crop.ps1` — removed from sync
+- [ ] `scripts/monster-lookup.ps1` — removed from sync
+- [ ] `scripts/naming-status.ps1` — removed from sync
+- [ ] `scripts/party-status.ps1` — removed from sync
+- [ ] `scripts/pitch-brief.ps1` — removed from sync
+- [ ] `scripts/region-brief.ps1` — removed from sync
+- [ ] `scripts/region-scale.ps1` — removed from sync
+- [ ] `scripts/region-world-context.ps1` — removed from sync
+- [ ] `scripts/route-cities.ps1` — removed from sync
+- [ ] `scripts/semantic-search.ps1` — removed from sync
+- [ ] `scripts/session-brief.ps1` — removed from sync
+- [ ] `scripts/session-state.ps1` — removed from sync
+- [ ] `scripts/setup-hooks.ps1` — removed from sync
+- [ ] `scripts/spotlight-balance.ps1` — removed from sync
+- [ ] `scripts/threads-brief.ps1` — removed from sync
+- [ ] `scripts/timeline-data.ps1` — removed from sync
+- [ ] `scripts/timeline-gantt.ps1` — removed from sync
+- [ ] `scripts/todo-brief.ps1` — removed from sync
+- [ ] `scripts/validate.ps1` — removed from sync

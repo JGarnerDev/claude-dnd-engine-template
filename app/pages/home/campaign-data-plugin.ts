@@ -1,17 +1,16 @@
 // Vite plugin: feed pages/home the LIVE campaign graph instead of fixtures.
 //
-// It runs scripts/timeline-data.ps1 -JsonOnly (the same extractor the shipped
-// artifact uses) and exposes the result as the virtual module
-// `virtual:campaign-data`. -JsonOnly returns before the HTML-injection step, so
-// no `npm run build:timeline` shell is needed — pure read of entity frontmatter.
+// It runs scripts/timeline-data.py (a pure read of entity frontmatter that
+// prints the chart JSON) and exposes the result as the virtual module
+// `virtual:campaign-data`.
 //
 // In `vite dev` it also watches the three graph layers (data/ historian/
 // scheduler/); editing any .md re-extracts and full-reloads the page. So the DM
-// runs `npm run home` once and the page tracks the campaign with zero steps.
+// runs `npm run app` once and the page tracks the campaign with zero steps.
 
-import { execFileSync } from "node:child_process";
 import { resolve, sep } from "node:path";
 import type { Plugin } from "vite";
+import { runPython } from "./run-python.js";
 
 const VIRTUAL_ID = "virtual:campaign-data";
 const RESOLVED_ID = "\0" + VIRTUAL_ID;
@@ -20,39 +19,31 @@ const RESOLVED_ID = "\0" + VIRTUAL_ID;
 // invalidates the cached extraction.
 const GRAPH_DIRS = ["data", "historian", "scheduler"];
 
-// Run the PowerShell extractor and return its JSON text (or 'null' on failure —
-// the page then renders its empty state rather than crashing the dev server).
-// -Full so secret beats reach the DM's own home page (tagged `secret: true`, plus
+// Run the extractor and return its JSON text (or 'null' on failure — the page
+// then renders its empty state rather than crashing the dev server).
+// --full so secret beats reach the DM's own home page (tagged `secret: true`, plus
 // each beat's `knownBy`). The chart's "Known by" filter defaults to no viewpoint
 // (everything shows, secrets included — this is the DM's tool); the DM picks a
-// character to scope it to what that character knows for a player-safe glance. The
-// shipped artifact stays player-safe — only this local DM-side page opts into the
-// full set.
-function extract(repoRoot: string): string {
-  const script = resolve(repoRoot, "scripts", "timeline-data.ps1");
-  const exe = process.platform === "win32" ? "powershell.exe" : "pwsh";
-  try {
-    const out = execFileSync(
-      exe,
-      [
-        "-NoProfile",
-        "-ExecutionPolicy",
-        "Bypass",
-        "-File",
-        script,
-        "-JsonOnly",
-        "-Full",
-        "-Root",
-        repoRoot,
-      ],
-      { encoding: "utf8", maxBuffer: 64 * 1024 * 1024 },
-    );
-    return rewriteSources(out.trim() || "null", repoRoot);
-  } catch (err) {
-    const msg = err instanceof Error ? err.message : String(err);
-    console.error(`[campaign-data] timeline-data.ps1 failed:\n${msg}`);
-    return "null";
-  }
+// character to scope it to what that character knows for a player-safe glance.
+// Without --full the extractor stays player-safe; only this local DM-side page
+// opts into the full set.
+//
+// The player site (pages/players-site) asks for the "players" view instead:
+// --players, which keeps only what the party lived or knows and carries no
+// source paths, so there is nothing to rewrite.
+export type CampaignView = "dm" | "players";
+
+const VIEW_FLAGS: Record<CampaignView, string> = { dm: "--full", players: "--players" };
+
+function extract(repoRoot: string, view: CampaignView): string {
+  const out = runPython(
+    repoRoot,
+    "timeline-data.py",
+    [VIEW_FLAGS[view], "--root", repoRoot],
+    "campaign-data",
+  );
+  if (out === null) return "null";
+  return view === "dm" ? rewriteSources(out, repoRoot) : out;
 }
 
 // The extractor writes `source` as `../../<rel>` — tuned for the shipped
@@ -81,7 +72,13 @@ function rewriteSources(json: string, repoRoot: string): string {
   return JSON.stringify(d);
 }
 
-export function campaignData(repoRoot: string): Plugin {
+export function campaignData(
+  repoRoot: string,
+  { view = "dm" }: { view?: CampaignView } = {},
+): Plugin {
+  if (view !== "dm" && view !== "players") {
+    throw new Error(`campaign-data: unknown view ${JSON.stringify(view)}`);
+  }
   let cached: string | null = null;
 
   return {
@@ -93,7 +90,7 @@ export function campaignData(repoRoot: string): Plugin {
 
     load(id) {
       if (id !== RESOLVED_ID) return;
-      if (cached === null) cached = extract(repoRoot);
+      if (cached === null) cached = extract(repoRoot, view);
       return `export default ${cached};`;
     },
 

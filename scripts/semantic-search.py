@@ -1,8 +1,17 @@
 #!/usr/bin/env python3
+# /// script
+# requires-python = "==3.13.*"
+# dependencies = ["chromadb>=1.5,<2"]
+# ///
+# NOTE: pinned to Python 3.13 via PEP-723 because chromadb depends on the Pydantic V1
+# compat layer, which Pydantic dropped on Python 3.14+ (chroma-core/chroma #5996, #6546).
+# The rest of the repo stays on 3.14; `uv run` builds an isolated 3.13 env for this script.
 """
 semantic-search.py -- Query the Chroma vector index for semantically similar entities.
-Usage: python scripts/semantic-search.py "betrayal and political intrigue" [--type character] [-k 5]
+Usage: python scripts/semantic-search.py "betrayal and political intrigue" [--type character] [--subtype npc] [--exists true] [--source historian] [-k 5]
+Requires index built first: python scripts/index-entities.py
 """
+# consumers: CLAUDE.md, README.md, .claude/commands/{check,entity-questionnaire,event,find,pc-backstory,pitch,recap,region,rumor,session,threads,voice}.md, tests/commands/session/spec.md, data/CLAUDE.md, meta/session-transition.md -- update these if usage, flags, or output format change.
 
 import argparse
 import sys
@@ -26,7 +35,7 @@ def main():
     parser.add_argument(
         "--source",
         default="",
-        choices=["data", "historian", "scheduler", ""],
+        choices=["data", "historian", "scheduler", "spitball", ""],
         help="Filter by source directory",
     )
     parser.add_argument("-k", type=int, default=8, help="Number of results (default: 8)")

@@ -1,0 +1,53 @@
+/* Campaign home. A phone stacks the cards; from 52rem the party sits in a rail at the
+   right of the sessions and the open items. Still open's groups flow into two columns
+   when the main column is wide enough. */
+.home-root {
+  container-type: inline-size;
+}
+.home-layout {
+  display: grid;
+  gap: var(--ui-space-4);
+  align-items: start;
+  max-width: 110rem;
+  margin-inline: auto;
+}
+.home-main {
+  min-width: 0;
+}
+@container (min-width: 52rem) {
+  .home-layout {
+    grid-template-columns: minmax(0, 1fr) 20rem;
+  }
+}
+
+.home-open-groups {
+  columns: 2 28rem;
+  column-gap: var(--ui-space-5);
+}
+.home-open-group {
+  break-inside: avoid;
+  margin-bottom: var(--ui-space-3);
+}
+
+/* One open item's row: number, who, then the headline and the rest on one line. */
+.home-item {
+  display: flex;
+  align-items: baseline;
+  gap: var(--ui-space-2);
+  flex: 1;
+  min-width: 0;
+}
+.home-item-number {
+  min-width: 3ch;
+  text-align: right;
+  flex-shrink: 0;
+}
+.home-item-text {
+  flex: 1;
+  min-width: 0;
+}
+
+/* A PC away from the table sits at the bottom of the party, faded. */
+.home-away {
+  opacity: 0.6;
+}

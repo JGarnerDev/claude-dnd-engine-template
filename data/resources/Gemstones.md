@@ -16,7 +16,7 @@ description: "Rubies, sapphires, emeralds - raw gems cut for jewelry, ritual foc
 trade_value: high
 accessibility: open
 consumers:
-  - [[Jewelry and Adornments]] (cut stones)
+  - "[[Jewelry and Adornments]] (cut stones)"
 ---
 
 Gemstones is found in mountains, underground. Rubies, sapphires, emeralds - raw gems cut for jewelry, ritual foci, and arcane components.

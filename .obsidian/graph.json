@@ -16,8 +16,6 @@
     { "query": "path:historian/locations/shops",        "color": { "a": 1, "rgb": 085139047 } },
     { "query": "path:data/locations/buildings",         "color": { "a": 1, "rgb": 076175080 } },
     { "query": "path:historian/locations/buildings",    "color": { "a": 1, "rgb": 076175080 } },
-    { "query": "path:data/locations/biomes",            "color": { "a": 1, "rgb": 139195074 } },
-    { "query": "path:historian/locations/biomes",       "color": { "a": 1, "rgb": 139195074 } },
     { "query": "path:data/locations/regions",           "color": { "a": 1, "rgb": 255224178 } },
     { "query": "path:historian/locations/regions",      "color": { "a": 1, "rgb": 255224178 } },
     { "query": "path:data/locations/wilderness",        "color": { "a": 1, "rgb": 046125050 } },
@@ -57,6 +55,7 @@
     { "query": "path:scheduler/sessions",               "color": { "a": 1, "rgb": 244143177 } },
     { "query": "path:scheduler/missions",               "color": { "a": 1, "rgb": 240098146 } },
     { "query": "path:scheduler/acts",                   "color": { "a": 1, "rgb": 236064122 } },
+    { "query": "path:scheduler/arcs",                   "color": { "a": 1, "rgb": 255202040 } },
     { "query": "path:scheduler/campaign",               "color": { "a": 1, "rgb": 173020087 } },
     { "query": "path:scheduler",                        "color": { "a": 1, "rgb": 173020087 } },
     { "query": "path:meta",                             "color": { "a": 1, "rgb": 224224224 } }

@@ -1,3 +1,7 @@
+---
+description: "Ingest raw PC backstory into a proper historian PC file. Auto-triggered by a PC file missing PC frontmatter, or pasted backstory naming a known PC."
+---
+
 # PC Backstory Ingestion
 
 **Do not write anything until DM confirms.** Never merge backstory content silently.
@@ -16,6 +20,10 @@
 6. Write only after explicit DM confirmation
 
 **Format note:** Backstory content from players is flavor-authoritative for their own character. Treat it as confirmed unless it contradicts `historian/` canon, in which case flag and ask.
+
+## Character Sheets
+
+Roll20 character sheets (PDF exports) are the source of truth for a PC's mechanics and the facts on them, so the confirm-before-write rule above does not apply to them. Write straight into the PC file: a `## Character Sheet (Roll20)` section and a `character_sheet:` field (any PC file that already has one is the model). Also fill the frontmatter `abilities` (the six scores), `skills` (all 18 modifiers, proficiency and bonuses included, as the sheet prints them), `ac` and `saves` (the six save modifiers); the player guide shows them, and needs all four or none. A caster also gets `spellcasting`: one `<ability>: "DC 13, +5"` line per casting ability (Warlock CHA plus Magic Initiate WIS is two); leave it out for a non-caster, and monk focus DCs don't go there. A sheet overrides earlier canon on what it covers (a Half-Orc became an Orc; a feature's uses became 1/long rest). Ask only about real ambiguity or a likely typo, such as pronouns reading "The" or hit dice reading "2D3".
 
 ## Gap Analysis
 
@@ -69,8 +77,8 @@ Backstory ingestion often introduces entities (locations, deities, NPCs, faction
 
 After proposing the PC file diff (step 4 above), identify any new entities referenced in the backstory. Before treating them as new, run semantic search on each referenced entity's description to check if it already exists under a different name:
 
-```powershell
-.\scripts\semantic-search.ps1 -Query "<entity description from backstory>" -K 3
+```text
+uv run scripts/semantic-search.py "<entity description from backstory>" -k 3
 ```
 
 Any result with score > 0.45 is a likely match — surface it to the DM before creating a new file. Then categorize remaining genuinely new entities:

@@ -31,7 +31,6 @@ Authoritative list of all valid `type` / `subtype` combinations. **Before declar
 | `culture` | — | `meta/schemas/culture.md` | `data/cultures/` | `historian/cultures/` |
 | `item` | `magic` | `meta/schemas/item-magic.md` | `data/items/magic/` | `historian/items/magic/` |
 | `item` | `mundane` | `meta/schemas/item-mundane.md` | `data/items/mundane/` | `historian/items/mundane/` |
-| `location` | `biome` | `meta/schemas/location-biome.md` | `data/locations/biomes/` | `historian/locations/biomes/` |
 | `location` | `building` | `meta/schemas/location-building.md` | `data/locations/buildings/` | `historian/locations/buildings/` |
 | `location` | `city` | `meta/schemas/location-city.md` | `data/locations/cities/` | `historian/locations/cities/` |
 | `location` | `dungeon` | `meta/schemas/location-dungeon.md` | `data/locations/dungeons/` | `historian/locations/dungeons/` |
@@ -39,8 +38,10 @@ Authoritative list of all valid `type` / `subtype` combinations. **Before declar
 | `location` | `shop` | `meta/schemas/location-shop.md` | `data/locations/shops/` | `historian/locations/shops/` |
 | `location` | `wilderness` | `meta/schemas/location-wilderness.md` | `data/locations/wilderness/` | `historian/locations/wilderness/` |
 | `location` | `terrain-feature` | `meta/schemas/location-terrain-feature.md` | `data/locations/terrain-features/` | `historian/locations/terrain-features/` |
+| `lore` | `calendar`, `geography`, `history`, `magic`, `religion` | `meta/schemas/lore.md` | `data/lore/` | — |
 | `mission` | — | `meta/schemas/mission.md` | `scheduler/missions/` | `historian/missions/` |
 | `monster` | — | `meta/schemas/monster.md` | `data/monsters/` | — |
+| `pc-arc` | — | `meta/schemas/pc-arc.md` | `scheduler/arcs/` | — |
 | `party` | — | `meta/schemas/party.md` | — | `historian/characters/parties/` |
 | `race` | — | `meta/schemas/race.md` | `data/races/` | `historian/races/` |
 | `resource` | — | `meta/schemas/resource.md` | `data/resources/` | `historian/resources/` |

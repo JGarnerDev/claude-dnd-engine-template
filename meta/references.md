@@ -32,7 +32,7 @@ Fetch the root `/api/2014/` to get the full list of available endpoints.
 
 The HTML wiki blocks bots — always use the API. Useful query patterns:
 
-```text
+```
 # Get page content (wikitext)
 /api.php?action=parse&page={Page_Title}&prop=wikitext&format=json
 
@@ -46,6 +46,7 @@ The HTML wiki blocks bots — always use the API. Useful query patterns:
 Use underscores for spaces in page titles. Special characters (e.g. û in Faerûn) must be URL-encoded.
 
 Key categories for common lookups:
+
 | Category | Content |
 |---|---|
 | `Category:Faerûnian_pantheon` | Faerûnian deities |

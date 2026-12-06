@@ -1,0 +1,139 @@
+# creature.schema.yaml -- type: creature (prose: creature.md). Extends entity.schema.yaml.
+# Named or campaign-specific creatures; reference stat blocks are type: monster.
+$schema: https://json-schema.org/draft/2020-12/schema
+title: creature
+type: object
+x-doc:
+  tags: [creature]
+required: [state, creature_type, challenge_rating, location]
+allOf:
+  - $ref: entity.schema.yaml
+properties:
+  type: {const: creature}
+  state:
+    enum: [alive, dead, dormant, imprisoned, transformed, unknown]
+    x-states:
+      alive: Active in the world
+      dead: Confirmed destroyed or slain
+      dormant: Sleeping, hibernating, or otherwise inactive
+      imprisoned: Captured, bound, or otherwise contained
+      transformed: Significantly altered — polymorphed, corrupted, etc.
+      unknown: Status unclear
+  creature_type:
+    enum: [undead, beast, humanoid, aberration, celestial, fiend, monstrosity, dragon, construct,
+      elemental, fey, giant, ooze, plant, other]
+  challenge_rating:
+    description: CR as a string ("5", "1/2"), or "TBD" / "unknown".
+    type: string
+    pattern: '^(\d+|1/[248]|TBD|unknown)$'
+  location:
+    description: A location link or a plain note.
+    $ref: entity.schema.yaml#/$defs/text
+    x-placeholder: '"[[Location Name]]"'
+  size: {enum: [tiny, small, medium, large, huge, gargantuan]}
+  alignment: {$ref: entity.schema.yaml#/$defs/text}
+  breed:
+    description: For animals with a known breed.
+    $ref: entity.schema.yaml#/$defs/text
+  personality: {$ref: entity.schema.yaml#/$defs/text}
+  goals: {$ref: entity.schema.yaml#/$defs/text-list}
+  motives: {$ref: entity.schema.yaml#/$defs/text-list}
+  lair:
+    description: Specific lair if distinct from location.
+    $ref: entity.schema.yaml#/$defs/text
+    x-placeholder: '"[[Location Name]]"'
+  allies:
+    $ref: entity.schema.yaml#/$defs/text-list
+    x-placeholder: ['"[[Character or Creature Name]] (nature of relationship)"']
+  enemies:
+    $ref: entity.schema.yaml#/$defs/text-list
+    x-placeholder: ['"[[Character or Faction Name]] (nature of conflict)"']
+  tactics:
+    description: Brief combat or behavioral notes.
+    $ref: entity.schema.yaml#/$defs/text
+  weaknesses:
+    description: Narrative or mechanical vulnerabilities.
+    $ref: entity.schema.yaml#/$defs/text
+  stat_block:
+    description: Link to an external stat block, or "inline" if appended to the body.
+    $ref: entity.schema.yaml#/$defs/text
+  affinity:
+    description: Party companions only. Per-target liking, -10..+10; see meta/affinity.md.
+    type: array
+    items:
+      type: string
+      pattern: '^\[\[[^\]]+\]\] \([+-]?(10|\d)\)$'
+    x-placeholder: ['"[[Owner or PC Name]] (n)"']
+  abilities:
+    description: Party companions with a player guide. The six ability scores from the stat
+      block; the guide draws them as a radar chart. Give all four of abilities, skills, ac and
+      saves, or none.
+    type: object
+    required: [str, dex, con, int, wis, cha]
+    additionalProperties: false
+    properties:
+      str: {$ref: 'character.schema.yaml#/$defs/ability-score'}
+      dex: {$ref: 'character.schema.yaml#/$defs/ability-score'}
+      con: {$ref: 'character.schema.yaml#/$defs/ability-score'}
+      int: {$ref: 'character.schema.yaml#/$defs/ability-score'}
+      wis: {$ref: 'character.schema.yaml#/$defs/ability-score'}
+      cha: {$ref: 'character.schema.yaml#/$defs/ability-score'}
+    x-placeholder: "
+  str: 10
+  dex: 10
+  con: 10
+  int: 10
+  wis: 10
+  cha: 10"
+  skills:
+    description: Party companions with a player guide. All 18 skill modifiers (the stat block's
+      listed ones, the ability modifier for the rest); the guide draws them as a radar chart.
+    type: object
+    required: [athletics, acrobatics, sleight_of_hand, stealth, arcana, history, investigation, nature, religion,
+      animal_handling, insight, medicine, perception, survival, deception, intimidation, performance, persuasion]
+    additionalProperties: false
+    properties:
+      athletics: {$ref: 'character.schema.yaml#/$defs/skill-modifier'}
+      acrobatics: {$ref: 'character.schema.yaml#/$defs/skill-modifier'}
+      sleight_of_hand: {$ref: 'character.schema.yaml#/$defs/skill-modifier'}
+      stealth: {$ref: 'character.schema.yaml#/$defs/skill-modifier'}
+      arcana: {$ref: 'character.schema.yaml#/$defs/skill-modifier'}
+      history: {$ref: 'character.schema.yaml#/$defs/skill-modifier'}
+      investigation: {$ref: 'character.schema.yaml#/$defs/skill-modifier'}
+      nature: {$ref: 'character.schema.yaml#/$defs/skill-modifier'}
+      religion: {$ref: 'character.schema.yaml#/$defs/skill-modifier'}
+      animal_handling: {$ref: 'character.schema.yaml#/$defs/skill-modifier'}
+      insight: {$ref: 'character.schema.yaml#/$defs/skill-modifier'}
+      medicine: {$ref: 'character.schema.yaml#/$defs/skill-modifier'}
+      perception: {$ref: 'character.schema.yaml#/$defs/skill-modifier'}
+      survival: {$ref: 'character.schema.yaml#/$defs/skill-modifier'}
+      deception: {$ref: 'character.schema.yaml#/$defs/skill-modifier'}
+      intimidation: {$ref: 'character.schema.yaml#/$defs/skill-modifier'}
+      performance: {$ref: 'character.schema.yaml#/$defs/skill-modifier'}
+      persuasion: {$ref: 'character.schema.yaml#/$defs/skill-modifier'}
+  ac:
+    description: Party companions with a player guide. Armor class from the stat block.
+    type: integer
+    minimum: 1
+    maximum: 40
+    x-placeholder: 10
+  saves:
+    description: Party companions with a player guide. The six saving throw modifiers.
+    type: object
+    required: [str, dex, con, int, wis, cha]
+    additionalProperties: false
+    properties:
+      str: {$ref: 'character.schema.yaml#/$defs/skill-modifier'}
+      dex: {$ref: 'character.schema.yaml#/$defs/skill-modifier'}
+      con: {$ref: 'character.schema.yaml#/$defs/skill-modifier'}
+      int: {$ref: 'character.schema.yaml#/$defs/skill-modifier'}
+      wis: {$ref: 'character.schema.yaml#/$defs/skill-modifier'}
+      cha: {$ref: 'character.schema.yaml#/$defs/skill-modifier'}
+    x-placeholder: "
+  str: 0
+  dex: 0
+  con: 0
+  int: 0
+  wis: 0
+  cha: 0"
+unevaluatedProperties: false

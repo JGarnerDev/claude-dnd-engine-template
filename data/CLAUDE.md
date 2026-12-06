@@ -4,7 +4,7 @@
 
 Entities in `./data` with `exists: false` are **free** — available to be used in session content. Entities that get played and canonized move to `./historian` with `exists: true`.
 
-**Carve-out — reference catalogs are not the free pool.** Core D&D / published material (monsters, spells, deities, official items, feats, races, classes, backgrounds, skills) carries `exists: true` even while living in `./data`, because those things are real in the world and are a *reusable reference library*, not one-time creative drafts. They are not "free entities," do not get consumed or moved to historian on use, and do not count toward contribution balance. The Free Entity Rule below applies only to homebrew creative-pool entities (`exists: false`). Encounter/lookup tooling (e.g. `monster-lookup.ps1`) reads the catalog directly and ignores `exists`.
+**Carve-out — reference catalogs are not the free pool.** Core D&D / published material (monsters, spells, deities, official items, feats, races, classes, backgrounds, skills) carries `exists: true` even while living in `./data`, because those things are real in the world and are a *reusable reference library*, not one-time creative drafts. They are not "free entities," do not get consumed or moved to historian on use, and do not count toward contribution balance. The Free Entity Rule below applies only to creative-pool entities (`exists: false`). Encounter/lookup tooling (e.g. `monster-lookup.py`) reads the catalog directly and ignores `exists`.
 
 **When generating or planning content that requires an entity:**
 
@@ -40,12 +40,12 @@ When a sparse `./data` or `./historian` entity is selected as a **key story elem
 2. **Wait for the DM's response.** Do not propose content until asked to.
 3. If the DM delegates: before drafting, run two uniqueness checks:
    - **Trait registry** — read `meta/trait-registry.md`, scan the matching entity-type section for occupied trait slots. If overlap found: *"[trait] already occupied by [[Name]] — pushing a different direction."*
-   - **Semantic search** — run `.\scripts\semantic-search.ps1 -Query "<proposed elaboration direction>" -Source historian -K 5`. Flag any result with score > 0.4 as a thematic collision; adjust the draft to avoid it.
+   - **Semantic search** — run `uv run scripts/semantic-search.py "<proposed elaboration direction>" --source historian -k 5`. Flag any result with score > 0.4 as a thematic collision; adjust the draft to avoid it.
    - **Batch check** — when several drafts are produced in the same pass, check them against *each other* before presenting: registry and search only see pre-existing content, so same-batch siblings can silently share a motif (e.g. two ledger-keepers drafted minutes apart). Same rule as hierarchical children: batch-mates should be as distinct as unrelated entities.
 
    Then draft the elaboration as a clearly labeled proposal block, scoped to the tier. Wait for confirm, tweak, or reject before touching the file.
 4. If the DM writes it: wait; do not fill in parallel.
-5. On approval: write the elaboration back to the entity file immediately. Then add a one-line entry to `meta/trait-registry.md` under the matching entity-type section — 10 words max, format: `- [[Name]] — [core trait]`. Do this before moving on.
+5. On approval: write the elaboration back to the entity file immediately. Then add a one-line entry to `meta/trait-registry.md` under the matching entity-type section — 10 words max, format: `- [[Name]] — [core trait]`. Do this before moving on. If the elaboration touched frontmatter, run `uv run scripts/validate.py` (frontmatter links stay quoted: `"[[Name]]"`).
 
 **Skip the prompt if:** entity is background texture only (not a speaking role, not a central location), or the DM has indicated they want it loose.
 
@@ -76,12 +76,12 @@ Any entity type can spawn children if the narrative warrants it. The paths above
 
 ## Contribution Balance
 
-Every entity has an optional `contributed_by` field (your table's player names, e.g. `player1`, `player2`). Use this to keep player contributions roughly equal over time.
+Every entity has an optional `contributed_by` field (values: `paul`, `ben`, `miguel`, `jeff`). Use this to keep player contributions roughly equal over time.
 
-**When choosing between comparable free entities of the same type**, prefer the one whose `contributed_by` player has the fewest entries in `./historian`. If contributions are unequal, note it briefly: *"Pulling from one player's pool — the others are underrepresented."*
+**When choosing between comparable free entities of the same type**, prefer the one whose `contributed_by` player has the fewest entries in `./historian`. If contributions are unequal, note it briefly: *"Pulling from `<player>`'s pool — `<player>` and `<player>` are underrepresented."*
 
 **When planning a session**, if one player's entities dominate the candidate pool, flag it and suggest pulling from another player's material where the story permits.
 
-**To check current balance** at any time: run `.\scripts\contribution-balance.ps1` — shows pool vs. canonized counts per player and identifies who is next up. To see one player's available entities: `.\scripts\free-entities.ps1 -Player <name>`.
+**To check current balance** at any time: run `uv run scripts/contribution-balance.py` — shows pool vs. canonized counts per player and identifies who is next up. To see one player's available entities: `uv run scripts/free-entities.py --player <name>`.
 
 Do not force balance at the expense of narrative fit. Flag the gap; let the DM decide.

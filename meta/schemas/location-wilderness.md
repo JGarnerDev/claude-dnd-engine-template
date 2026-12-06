@@ -33,12 +33,15 @@ Covers named outdoor areas between settlements: forests, mountain passes, swamps
 
 ## Schema
 
+The machine-readable version is [`location.schema.yaml`](location.schema.yaml) (all eight subtypes).
+
 ### Canonical Path
 
 `data/locations/wilderness/{name}.md`
 
 ### Valid State Values
 
+<!-- generated: states from location.schema.yaml by scripts/gen-schema-docs.py; edit the schema, not this block -->
 | State | Meaning |
 |---|---|
 | `safe` | Navigable without significant threat |
@@ -47,36 +50,38 @@ Covers named outdoor areas between settlements: forests, mountain passes, swamps
 | `cursed` | Under a magical or divine affliction |
 | `blighted` | Environmentally damaged — dead, diseased, or corrupted |
 | `impassable` | Currently untraversable |
+<!-- end generated -->
 
 ### Frontmatter Template
 
+<!-- generated: template from location.schema.yaml by scripts/gen-schema-docs.py; edit the schema, not this block -->
 ```yaml
 ---
 # --- MANDATORY (entity base) ---
 name: ""
 type: location
 subtype: wilderness
-exists: false
+exists: false           # true = real/canon in the world; false = homebrew draft not yet canonized.
 state: safe | dangerous | contested | cursed | blighted | impassable
 tags:
   - location
   - location/wilderness
-  - location/wilderness/forest   # use a more specific tag where applicable
+  - location/wilderness/forest  # use a more specific tag where applicable
 
 # --- MANDATORY (wilderness) ---
-region: [[Region Name]]
+region: "[[Region Name]]"
 terrain: forest | mountain | swamp | plains | desert | coast | road | river | other
 
 # --- OPTIONAL (entity base) ---
-aliases: []
+aliases: []             # Other names or titles this is known by.
 importance: critical | major | minor | background
-active: true | false
-last_updated: [[Session NN - Title]]
+active: true | false    # Currently in play; false = retired or dormant, importance unchanged.
+last_updated: "[[Session NN - Title]]"
 relates_to:
-  - [[Entity Name]] (relationship)
+  - "[[Entity Name]] (relationship)"
 known_by:
-  - [[Character Name]] (partial | full)
-owner: [[Player Character Name]]
+  - "[[Character Name]] (partial | full)"
+owner: "[[Player Character Name]]"
 description: ""
 
 # --- OPTIONAL (wilderness) ---
@@ -84,10 +89,11 @@ travel_difficulty: easy | moderate | hard | treacherous
 hazards: []
 notable_features: []
 connects:
-  - [[Location Name]]
+  - "[[Location Name]]"
 hook: ""
 ---
 ```
+<!-- end generated -->
 
 ### Form → Frontmatter Mapping
 

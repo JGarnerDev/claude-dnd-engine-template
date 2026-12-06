@@ -16,10 +16,10 @@ description: "Tanned into leather for armor, boots, saddles, and bindings. Suppl
 trade_value: low
 accessibility: open
 consumers:
-  - [[Leather Armor]] (primary raw material)
-  - [[Traveling Gear]] (boots and bags)
+  - "[[Leather Armor]] (primary raw material)"
+  - "[[Traveling Gear]] (boots and bags)"
 depends_on:
-  - [[Livestock]] (source animals)
+  - "[[Livestock]] (source animals)"
 ---
 
 Hides is found in wilderness, plains. Tanned into leather for armor, boots, saddles, and bindings. Supply follows wherever game or cattle are.

@@ -1,0 +1,36 @@
+/* Stats slides (Stats.tsx, meta/stats.md): award cards, standings bars, hall-of-fame strip,
+   and the compact "Worth noting" list, inside the slides Stage (slides.css). Tokens only. */
+.st-wrap {
+  max-height: 68vh;
+  overflow: auto;
+  padding-right: var(--ui-space-5);
+  scrollbar-gutter: stable;
+}
+
+/* One weight and a fixed icon column, so the lines start together (style pass item 29) */
+.st-notable li {
+  display: flex;
+  align-items: center;
+  gap: var(--ui-space-3);
+  font-size: var(--ui-font-size-lg);
+  line-height: 1.3;
+}
+.st-icon {
+  flex: none;
+  width: 1.4em;
+  text-align: center;
+  font-size: var(--ui-font-size-xl);
+  line-height: 1;
+}
+.st-card-text {
+  min-width: 0;
+}
+
+.st-fame {
+  padding-top: var(--ui-space-4);
+  border-top: 1px solid var(--ui-border);
+}
+.st-chip b {
+  color: var(--ui-accent);
+  font-variant-numeric: tabular-nums;
+}

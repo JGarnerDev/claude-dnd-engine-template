@@ -16,9 +16,9 @@ description: "Taken for granted in temperate regions, fiercely contested whereve
 trade_value: negligible
 accessibility: open
 consumers:
-  - [[Ale]] (brewing medium)
-  - [[Ale and Beer]] (brewing medium)
-  - [[Wine]] (fermentation medium)
+  - "[[Ale]] (brewing medium)"
+  - "[[Ale and Beer]] (brewing medium)"
+  - "[[Wine]] (fermentation medium)"
 ---
 
 Fresh Water is found in rivers, lakes. Taken for granted in temperate regions, fiercely contested wherever water is scarce.

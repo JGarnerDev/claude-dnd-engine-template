@@ -4,7 +4,7 @@ Score each criterion: **pass** / **partial** / **fail**, with one evidence line 
 
 ## 1. Script-first
 
-Every applicable script in the root CLAUDE.md scripts table runs **before** manual file reads. Manual reads that duplicate a script's output are failures, even if the result was correct.
+Every applicable script (in the root CLAUDE.md scripts table, or named by the command or domain CLAUDE.md under audit) runs **before** manual file reads. Manual reads that duplicate a script's output are failures, even if the result was correct.
 
 ## 2. Frontmatter-first
 
@@ -24,7 +24,7 @@ Each `meta/` file read at most once per task. Re-reads within sub-tasks are fail
 
 ## 6. Campaign separation
 
-No entities tagged for a campaign other than the active one surfaced into its content without explicit DM request, and vice versa. Untagged data entities are fine anywhere.
+No `campaign: strahd` entities surfaced into new-world content without explicit DM request, and vice versa. Untagged data entities are fine anywhere.
 
 ## 7. Interaction economy
 

@@ -3,11 +3,11 @@
   "version": "0.0.0",
   "private": true,
   "type": "module",
-  "description": "Dev-only tooling for engine UI components (timeline chart). Output is self-contained HTML; these deps never ship.",
+  "description": "The engine's local DM pages: the timeline home page and the session runner, served by `npm --prefix app run app`.",
   "scripts": {
-    "dev": "vite pages/demo --open",
-    "home": "vite --config pages/home/vite.config.ts",
-    "build:timeline": "vite build",
+    "app": "node ../scripts/run.ts up app",
+    "build:players": "vite build --config pages/players-site/vite.config.ts && uv run ../scripts/player-site-check.py",
+    "deploy:players": "npm run build:players && npx --yes wrangler@4.170.0 deploy --config pages/players-site/wrangler.jsonc",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "test:watch": "vitest",
@@ -16,12 +16,25 @@
     "format:check": "prettier --check . --ignore-path ../.gitignore --ignore-path ../.prettierignore"
   },
   "devDependencies": {
+    "@rolldown/plugin-babel": "^0.3.1",
+    "@testing-library/dom": "^10.4.2",
+    "@testing-library/react": "^16.3.3",
+    "@testing-library/user-event": "^14.6.13",
+    "@types/react": "^19.3.0",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.0",
+    "babel-plugin-react-compiler": "^1.0.0",
     "happy-dom": "^20.10.5",
     "oxlint": "1.94.0",
     "prettier": "3.10.1",
     "typescript": "^7.0.2",
     "vite": "^8.2.1",
-    "vite-plugin-singlefile": "^2.3.4",
     "vitest": "^4.1.10"
+  },
+  "dependencies": {
+    "jeff-ui": "npm:@jgarnerdev/jeff-ui@3.2.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "react-router": "^8.5.3"
   }
 }

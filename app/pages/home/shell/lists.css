@@ -1,0 +1,22 @@
+/* The list pages (ListPage.tsx): one centred column; maps as a grid of thumbnails. */
+.lists-page {
+  max-width: 90rem;
+  margin-inline: auto;
+}
+
+.lists-map-thumb {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  border-radius: var(--ui-radius);
+  background: var(--ui-surface-hi);
+}
+
+/* The reputation board on its page: the whole board, not the slide's scroll box. */
+.lists-page .rp-wrap {
+  max-height: none;
+  max-width: none;
+  overflow: visible;
+  padding-right: 0;
+}

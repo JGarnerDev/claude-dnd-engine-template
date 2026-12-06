@@ -1,0 +1,55 @@
+# campaign.schema.yaml -- type: campaign (prose: campaign.md). Extends entity.schema.yaml.
+$schema: https://json-schema.org/draft/2020-12/schema
+title: campaign
+type: object
+x-doc:
+  tags: [campaign/]
+  base: [importance, active, description]
+required: [state, dm, premise, central_conflict, tone, end_condition, themes]
+allOf:
+  - $ref: entity.schema.yaml
+properties:
+  type: {const: campaign}
+  state:
+    enum: [draft, active, on-hiatus, completed, abandoned]
+    x-states:
+      draft: Campaign concept being developed, not yet started
+      active: Campaign is currently being played
+      on-hiatus: Paused but intended to resume
+      completed: Story reached its conclusion
+      abandoned: Discontinued
+  dm: {$ref: entity.schema.yaml#/$defs/text}
+  premise:
+    description: 'One or two sentences: what situation do the players enter?.'
+    $ref: entity.schema.yaml#/$defs/text
+  central_conflict:
+    description: The driving tension the whole campaign ultimately resolves.
+    $ref: entity.schema.yaml#/$defs/text
+  tone:
+    description: Feel and register of the campaign.
+    $ref: entity.schema.yaml#/$defs/text
+  current_act:
+    description: An act link, or a placeholder note ("TBD — ...").
+    $ref: entity.schema.yaml#/$defs/text
+    x-placeholder: '"[[Act Name]]"'
+  acts:
+    $ref: entity.schema.yaml#/$defs/annotated-links
+    x-placeholder: ['"[[Act Name]]"']
+  end_condition:
+    description: What resolution looks like.
+    $ref: entity.schema.yaml#/$defs/text
+  themes:
+    description: 2-5 recurring themes.
+    $ref: entity.schema.yaml#/$defs/text-list
+  engine_role:
+    description: full (sessions are planned here) or record-only (planned elsewhere; the engine only canonizes what was played). See meta/campaigns.md.
+    enum: [full, record-only]
+  features:
+    description: World features the engine shows for this campaign's tag (any campaign file with the tag switching one on turns it on for the tag). sky = the recap deck's sky slide; reputation = fame and infamy (one tag only); mysteries = the deck's Mysteries slide; maps = world maps on the campaign home.
+    type: array
+    uniqueItems: true
+    items: {enum: [sky, reputation, mysteries, maps]}
+  away_title:
+    description: Recap-deck title for this season's standings when the party comes back from it (e.g. "While you were in the mists…"). Default "Last season's standings".
+    $ref: entity.schema.yaml#/$defs/text
+unevaluatedProperties: false

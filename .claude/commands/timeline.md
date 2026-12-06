@@ -1,3 +1,8 @@
+---
+description: "Generate the world-history and party-history mermaid gantt charts."
+argument-hint: "[--full]"
+---
+
 Generate the campaign's history gantt charts — a **world-history** timeline (events across the ages) and a **party-history** timeline (sessions and acts the party lived through). Each renders as a single mermaid gantt, viewable in Obsidian or VSCode (Markdown Preview Enhanced).
 
 **Arguments:**
@@ -8,7 +13,7 @@ Generate the campaign's history gantt charts — a **world-history** timeline (e
 
 ## Behavior
 
-This command runs `scripts/timeline-gantt.ps1`, which reads entity frontmatter and **overwrites** three files in `historian/timeline/`:
+This command runs `scripts/timeline-gantt.py`, which reads entity frontmatter and **overwrites** three files in `historian/timeline/`:
 
 - `world-history.md` — one gantt of dated world events
 - `party-history.md` — one gantt of session milestones + act spans
@@ -33,12 +38,12 @@ Axes are **independent** — world history may span millennia, party history mon
 
 ## Phase 1 — Run
 
-```powershell
-.\scripts\timeline-gantt.ps1            # player-safe (secret events hidden)
-.\scripts\timeline-gantt.ps1 -Full      # include secret events
+```text
+uv run scripts/timeline-gantt.py           # player-safe (secret events hidden)
+uv run scripts/timeline-gantt.py --full    # include secret events
 ```
 
-Map `--full` → `-Full`.
+Pass `--full` straight through.
 
 ---
 

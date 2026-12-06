@@ -15,7 +15,7 @@ description: "Fossilized tree resin, valued for jewelry and as a magical insulat
 trade_value: moderate
 accessibility: open
 consumers:
-  - [[Jewelry and Adornments]] (decorative resin pieces)
+  - "[[Jewelry and Adornments]] (decorative resin pieces)"
 ---
 
 Amber is found in forests. Fossilized tree resin, valued for jewelry and as a magical insulator.

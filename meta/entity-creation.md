@@ -12,6 +12,9 @@ Every piece of content in this engine is an **entity** — a markdown file with 
 5.3 The filename (excluding `.md`) must be the human-readable, properly capitalized name that exactly matches the `name:` frontmatter field. Do not use slugs, kebab-case, lowercase, or any other transformation — the filename and the `name:` value must be identical.
 6. Populate all mandatory frontmatter fields. Use `unknown` or `"TBD"` for anything not yet known — never omit a mandatory field.
 7. Turn all named references to known entities into wiki-links in the entire document, including front matter.
+8. Run `uv run scripts/validate.py` and fix any error it reports for the new file (schema violations, dangling links, missing fields).
+
+Each type's rules live in `meta/schemas/<type>.schema.yaml`; the State table and Frontmatter Template in `meta/schemas/<type>.md` are generated from it. **To change a field, state or template, edit the schema, then run `uv run scripts/gen-schema-docs.py`.** Never hand-edit a generated block (between `<!-- generated: ... -->` and `<!-- end generated -->`); `validate.py` reports a stale block as an error.
 
 If a user provides form answers (structured or freeform), use the **Form → Frontmatter Mapping** table in the schema to translate their answers into the correct fields. If required fields are missing, ask before creating the file.
 
@@ -42,7 +45,6 @@ If a user provides form answers (structured or freeform), use the **Form → Fro
 | A skill (Acrobatics, Athletics, etc.) | `meta/schemas/skill.md` |
 | A player (real-world, core or cameo) | `meta/schemas/player.md` |
 | A terrain feature (river, road, mountain range, pass, lake) | `meta/schemas/location-terrain-feature.md` |
-| A biome (terrain/climate type — desert, tundra, forest, that shapes flora, fauna, logistics) | `meta/schemas/location-biome.md` |
 | A natural resource (ore, timber, trade good, arcane material) | `meta/schemas/resource.md` |
 | A culture (customs, values, and practices of a people) | `meta/schemas/culture.md` |
 | A Monster Manual entry (encounter template) | `meta/schemas/monster.md` |
@@ -69,6 +71,10 @@ are derived from backstory by `.claude/commands/pc-backstory.md`, and `spotlight
 `normal`. Field shapes in `meta/schemas/character-pc.md`; semantics in
 `meta/character-focus.md`.
 
+## Class Graduations (Characters)
+
+When creating or elaborating any character entity (NPC, antagonist, PC) whose class is known or implied, read `meta/classes/{class}.md` — one file per class, pattern explained in `meta/classes/_overview.md`. Place the character on the class pyramid **before** assigning traits: tier drives social standing, rarity, institutional ties, and how the world reads them. Defaults: middle tier for working NPCs, bottom tier for texture; top tier is DM-controlled and never assigned during generation. Read only the class file(s) the task touches.
+
 ## Gameplay Mechanics
 
 Gameplay mechanics (mini-games, structured encounter types) live in `meta/mechanics/`. Use `meta/mechanics/_template.md` as the starting point for new mechanic files. These are GM design tools — they have no `type`, `exists`, or `state` fields and follow no entity protocol. The `/session` command checks `meta/mechanics/` for applicable mini-games when building non-standard encounters (chase, puzzle, trade, performance, etc.).
@@ -80,10 +86,12 @@ Each schema file also contains a **Player Form** section — a set of plain-lang
 All entity files use Obsidian-compatible YAML frontmatter:
 
 - `relates_to`, `resources`, `known_by`, `owner`, and any other link fields must use `[[wiki-link]]` syntax so edges appear in Obsidian's graph view. Relationship annotations after the link are allowed.
+- **Always quote a frontmatter link:** `owner: "[[Name]]"`, `- "[[Name]] (note)"`. Unquoted, YAML reads `[[Name]]` as a nested list and the file fails validation.
 - **Every `[[wiki-link]]` in frontmatter must also appear somewhere in the markdown body.** Obsidian parses frontmatter links; Foam (VS Code) parses body links only. Dual placement is required for graph coverage in both tools.
 - `tags` must come from `meta/tags.md`. Never invent a tag — check the registry first.
-- **Entity → Entity relationships use `[[wiki-link]]` in the body, never tags.** If a relationship can be expressed as a direct link between two entity files (e.g. a character's race, class, background, faction, or location), use a `[[wiki-link]]` in the markdown body. Do not create a tag as a proxy for that relationship. Tags are only for properties that have no entity counterpart (e.g. `player/<name>`, `state/alive`, `pantheon/faerûnian`).
+- **Entity → Entity relationships use `[[wiki-link]]` in the body, never tags.** If a relationship can be expressed as a direct link between two entity files (e.g. a character's race, class, background, faction, or location), use a `[[wiki-link]]` in the markdown body. Do not create a tag as a proxy for that relationship. Tags are only for properties that have no entity counterpart (e.g. `player/jeff`, `state/alive`, `pantheon/faerûnian`).
 - `type` and `subtype` must come from `meta/types.md`. Never invent a combination.
 - `aliases` enables Obsidian to resolve alternate names to the same node.
+- Frontmatter must be strict YAML. Trailing `# comments` are fine; a value containing `:` or `#` must be quoted.
 
 Files in `historian/` use the same schema as `data/` but add mandatory `source_session` and `confirmed_date` fields (see `meta/schemas/entity.md`). When a `data/` entity and a `historian/` entity conflict, the `historian/` entry is authoritative.

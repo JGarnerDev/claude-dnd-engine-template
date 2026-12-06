@@ -1,0 +1,9 @@
+// Cloudflare deploy of the player site: static assets only, no Worker code.
+// Deploy with `npm --prefix app run deploy:players` (builds, runs the leak check, then uploads).
+{
+  "name": "aethryn-players",
+  "compatibility_date": "2026-11-29",
+  "assets": {
+    "directory": "../../dist/player-site",
+  },
+}

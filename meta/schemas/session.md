@@ -33,83 +33,118 @@ A session is a single play session — typically three to four hours. The sessio
 
 ## Schema
 
+The machine-readable version is [`session.schema.yaml`](session.schema.yaml).
+
 ### Canonical Paths
 
 Filenames use the exact display name, matching `name:` per `entity.md` (e.g. `Session 13 Dream Pastries.md`).
 
-**Inline** (single file):
-`scheduler/sessions/Session {NN} {Name}.md`
-Moves to `historian/sessions/Session {NN} {Name}.md` after play.
+**Every session gets its own folder**, inline or linked:
 
-**Linked** (folder):
-`scheduler/sessions/Session {NN} {Name}/Session {NN} {Name}.md` — main file
-`scheduler/sessions/Session {NN} {Name}/Encounter {Name}.md` — one per encounter
-Entire folder moves to `historian/sessions/Session {NN} {Name}/` after play.
+`scheduler/sessions/Session {NN} {Name}/Session {NN} {Name}.md` — the plan
+`scheduler/sessions/Session {NN} {Name}/_flow.md` — the session's mermaid flow chart
+`scheduler/sessions/Session {NN} {Name}/Encounter {Name}.md` — one per encounter, `scope: linked` only
 
-The main file always uses the same `Session {NN} {Name}` naming convention regardless of scope.
+The entire folder moves to `historian/sessions/Session {NN} {Name}/` after play. The main file
+always uses the same `Session {NN} {Name}` naming convention, matching its folder, so
+`[[Session {NN} {Name}]]` resolves whether the file sits in a folder or not.
+
+**`_flow.md` is not an entity.** It is a derived view of the plan — the session's beats, forks and
+fail paths as a mermaid graph, written in plain sentences for reading at the table. The `_` prefix
+is what keeps it out of `validate.py`'s entity checks and the semantic index; it carries no
+frontmatter. Conventions for the graph itself live in `meta/flow-graphs.md`, and it is a graduated
+snapshot of the act's flow graph set — regenerate with `/flow --session {NN}` rather than
+hand-editing both copies.
+
+Scripts that read sessions must **recurse** (`entity_md_files` in `scripts/lib/common.py`), since
+one level of globbing no longer finds anything.
 
 ### Valid State Values
 
+<!-- generated: states from session.schema.yaml by scripts/gen-schema-docs.py; edit the schema, not this block -->
 | State | Meaning |
 |---|---|
 | `draft` | Being planned, not finalized |
 | `planned` | Finalized and ready to run |
 | `completed` | Played — file should be moved to historian |
 | `skipped` | Scheduled but not played |
+<!-- end generated -->
 
 ### Frontmatter Template
 
+<!-- generated: template from session.schema.yaml by scripts/gen-schema-docs.py; edit the schema, not this block -->
 ```yaml
 ---
-# --- MANDATORY ---
+# --- MANDATORY (entity base) ---
 name: ""
 type: session
-exists: false
+exists: false           # true = real/canon in the world; false = homebrew draft not yet canonized.
 state: draft | planned | completed | skipped
 tags:
   - session/
   - act/
   - mission/
 
+# --- MANDATORY (session) ---
 session_number:
-mission: [[Mission Name]]   # or `none` — TRANSITION sessions planned with no active mission; backfill if a mission emerges from play. An act placeholder link is also acceptable.
-planned_date: ""
+mission: "[[Mission Name]]"  # Mission link, an act placeholder link, or `none` for a transition
+                             # session.
 
-# Optional fields:
-locations:          # links to historian/locations/ or data/locations/ entities only — not factions
-  - [[Location Name]]
-key_npcs:
-  - [[NPC Name]] (role)
+# --- OPTIONAL (entity base) ---
+relates_to:
+  - "[[Entity Name]] (relationship)"
+importance: critical | major | minor | background
+active: true | false    # Currently in play; false = retired or dormant, importance unchanged.
+description: ""
+
+# --- OPTIONAL (session) ---
+act: "[[Act Name]]"
+party: "[[Party Name]]"
+planned_date: ""        # Real-world date the session is planned for, or "TBD".
+difficulty_attrition: standard  # Attrition tier (meta/difficulty.md); missing means the file's
+                                # default.
+difficulty_lethality: standard  # Lethality tier (meta/difficulty.md); missing means the file's
+                                # default.
+depth: narrated         # Narrated | notes.
+scope: inline           # Inline | linked.
+locations:              # Links to historian/locations/ or data/locations/ entities only — not
+                        # factions.
+  - "[[Location Name]]"
+key_npcs:               # Annotated links, or a plain note for an NPC with no file.
+  - "[[NPC Name]] (role)"
 encounters: []
 loose_threads: []
 opening_scene: ""
 closing_hook: ""
-relates_to:
-  - [[Entity Name]] (relationship)
-importance: major
-active: true
-description: ""
 
 # --- HISTORIAN ONLY (mandatory when moved) ---
-# played_date: ""        # real-world date the session was played
-# in_world_end_date: ""  # flat "YYYY[-MM[-DD]]" — in-world date the session ended.
-#                        # Plots the session as a milestone on the /timeline party-history
-#                        # gantt. Same shape as event timeline_date (meta/calendar-template.md).
-# recap: ""              # what actually happened — may differ from the plan
-# entities_canonized:    # data/ entities that became real this session
-#   - [[Entity Name]]
-# new_entities:          # net-new entities created during play
-#   - [[Entity Name]]
-# cliffhanger: ""        # what the party is left with going into next session
-# beats:                 # spotlight ledger — one line per beat (see Spotlight Beats below)
+# played_date: ""         # Real-world date the session was played.
+# in_world_end_date: ""   # In-world date the session ended, YYYY[-MM[-DD]] (meta/events.md).
+# in_world_end_time: ""   # HH:MM the session ended in-world (campaigns with the sky feature; drives
+#                         # the recap sky slide).
+# table_notes: ""         # DM-facing remarks; never shown to players.
+# recap: ""               # What actually happened — may differ from the plan.
+# entities_canonized:     # Data/ entities that became real this session.
+#   - "[[Entity Name]]"
+# new_entities:           # Annotated links, or a plain note for something kept as narration only.
+#   - "[[Entity Name]]"
+# cliffhanger: ""         # What the party is left with going into next session.
+# beats:                  # Spotlight ledger, one line per beat (session.md, Spotlight Beats).
 #   - "spotlight(PC Name): beat"
 #   - "shared(PC One,PC Two): arc"
 #   - "party-centric: touch"
 #   - "world: touch"
-# pcs_present:           # PCs at the table this session — drives present-only rotation
+# pcs_present:            # PCs at the table this session — drives present-only rotation.
 #   - "PC Name"
+# choices:                # Decisions the world should remember (meta/player-agency.md)
+#   - "party: what they chose → what it set in motion"
+#   - "PC Name: what they chose → what it set in motion"
+# deck_weight: light      # Light | medium | heavy — recap deck size (meta/recap-slides.md → Deck
+#                         # weight); full-engine campaigns, written by /recap Phase 8; missing =
+#                         # heavy.
 ---
 ```
+<!-- end generated -->
 
 ### Spotlight Beats
 
@@ -118,7 +153,7 @@ Written at `/recap` from the per-scene tagging pass; absent on the pre-play plan
 of the session is tagged — touches included — so the balance ratio isn't biased.
 
 Each beat is **one quoted list entry** in the compact form `classification: weight` (a flat
-string, not a nested YAML map — the script parsers in `scripts/lib/common.ps1` read lists,
+string, not a nested YAML map — the script parsers in `scripts/lib/common.py` read lists,
 not maps):
 
 ```text
@@ -155,15 +190,14 @@ all active PCs as present and says so.
 
 ### Body Structure (pre-play)
 
-The body is the DM-facing runnable document. Sections in order:
+The body is the DM-facing runnable document. Each section below is a real `##` heading;
+scene blocks nest under `## Scenes` as `###`. Sections in order:
 
 **Orientation** — party state paragraph (location, afflictions, resources, tone coming out of last session); bullet list of unresolved `new_entities` from the last session.
 
-**Scenes** — one `#### Scene N — [Title]` block per beat. Count scales to length (Short: 3–4, Standard: 4–6, Long: 6–8). Each block:
+**Scenes** — one `### Scene N — [Title]` block per scene, each beat a `#### S<n>_NN_SLUG — <one line>` node heading under it, in position order (`meta/flow-graphs.md` → Positions). Count scales to length (Short: 3–4, Standard: 4–6, Long: 6–8). Each block:
 
-- **Trigger** — what starts the scene
-- **Location** — `[[wiki-link]]`; one-line description
-- **NPCs present** — name, goal for this scene, voice note
+- **Scene header** — first, before any node: `- **Summary:**` · `- **Where:**` · `- **Cast:**` (` · `-separated) · `- **Enemies:**` (combat labels with real names, or `none`; `arrives round N` after one who joins mid-fight) · `- **DCs:**` (`<check> <DC> — <what for>`, ` · `-separated, or `none`) · `- **Tactics:**` (combat only) · `- **Time:**` · `- **Trigger:**`. The session runner reads these for the top of the scene page; full rules in `meta/plan-format.md` → Scene header
 - **Beats** — ordered bullets; branch points inline (*"if party refuses → …"*)
 - **Narration** — `> *"..."*` blockquote for key moment (depth: narrated only; omit for depth: notes)
 - **Transition** — what moves to next scene or likely detour

@@ -13,18 +13,21 @@ Difficulty is a two-axis spectrum. **Attrition** and **lethality** are independe
 
 ## Party Profile
 
-- **Level & size:** derived live, never hard-coded here. Source of truth is the `level` field in each PC's frontmatter (`historian/characters/pcs/`), surfaced by `party-status.ps1`. During `/session` orientation, state the derived level and party size and ask the DM to confirm. Each PC also carries `level_confirmed: <session number>` — restamped by every `/recap` — and `party-status.ps1` prints a LEVEL STALE warning when the stamp lags the latest played session, catching level-ups that missed canonization.
-- **General power level:** <!-- are they optimized, casual, somewhere in between? -->
+- **Level & size:** derived live, never hard-coded here. Source of truth is the `level` field in each PC's frontmatter (`historian/characters/pcs/`), surfaced by `party-status.py`. During `/session` orientation, state the derived level and party size and ask the DM to confirm. **Budget each fight at the level the party will be when it fights it.** If the plan levels a PC before or during an encounter, run the numbers at the new level. A mid-fight level-up can bring Extra Attack, a new spell level or more HP into that same fight. Each PC also carries `level_confirmed: <session number>` — restamped by every `/recap` — and `party-status.py` prints a LEVEL STALE warning when the stamp lags the latest played session, catching level-ups that missed canonization.
+- **General power level:** plays above the sheet. Two fights in a row ended faster than
+  planned, the second after the rules below were added to stop it (Session 33: four of ten enemies
+  dead before the end of round 1). Assume the party opens with its best area spell and a set-up
+  it planned, every time, and size against that, not against its average turn.
 
 ## Axis 1: Attrition
 
 How much of the party's resource budget the adventuring day spends. 5e baseline assumption: 6–8 medium/hard encounters per long rest at ~3 rounds each — roughly **18–24 rounds of combat per long rest** — with ~2 short rests. Spell slots, hit dice, and HP are tuned to drain across that full day; a single fight on full resources lets the party nova and trivializes it.
 
-**The budget belongs to the adventuring day, not the session.** Sessions are table-time slices; a session can open mid-day with the party already depleted. The live count of rounds and short rests since the last long rest is the **Rest Clock** — `### Rest Clock` block in the active campaign file's Current State, updated by every `/recap`, staleness-flagged by `session-brief.ps1`. When planning, remaining budget = tier budget − rounds on the clock. A depleted party also fights as if lethality were one tier higher — pushing past budget is a deliberate difficulty escalation, not a rounding error.
+**The budget belongs to the adventuring day, not the session.** Sessions are table-time slices; a session can open mid-day with the party already depleted. The live count of rounds and short rests since the last long rest is the **Rest Clock** — `### Rest Clock` block in the active campaign file's Current State, updated by every `/recap`, staleness-flagged by `session-brief.py`. When planning, remaining budget = tier budget − rounds on the clock. A depleted party also fights as if lethality were one tier higher — pushing past budget is a deliberate difficulty escalation, not a rounding error.
 
 Tiers (rounds of combat per long rest):
 
-- **Light** — ~6–10 rounds. 1–3 encounters. Party ends the day with most resources intact. Use for roleplay-heavy or travel sessions where combat is punctuation, not pressure.
+- **Light** — ~6–10 rounds. 1–3 encounters. Party ends the day with most resources intact. Use for roleplay-heavy or travel sessions where combat is punctuation, not pressure. **Fewer fights means each fight must be harder.** A party on full resources facing one fight spends its best slots and features in round 1. Size the day's main fight at DMG **Hard or Deadly**, not Easy or Medium, or it will end before the monsters act.
 - **Standard** — ~18–24 rounds. The DMG baseline. Resource management matters; the party should feel the squeeze by the last encounter.
 - **Grinding** — 30+ rounds. Dungeon crawls, sieges, forced marches. Danger comes from depletion, not any single fight. Short rest access becomes a meaningful tactical question.
 
@@ -48,6 +51,13 @@ How capable the monsters are of actually killing a PC. Measured by two numbers a
 - **Rounds-to-down (RTD)** — average PC HP ÷ combined monster damage-per-round when focused on one target. RTD 1 means the encounter can drop a PC every round; RTD 4+ means chip damage only.
 - **Spike** — maximum plausible single-round damage against one PC, compared to PC max HP. The instant-death rule triggers when damage ≥ remaining HP + max HP. Save-or-suck riders (paralysis, banishment, hold person) count as spike even without damage.
 - **Tactics** — the free lever. Focus fire, attacking downed PCs, intelligent target selection (casters first). The same statblock swings an entire tier on tactics alone.
+- **Rounds-to-clear (RTC)** — total monster HP ÷ party damage per round. RTD only counts if the monsters live long enough to act, and RTC says whether they will. Estimate party damage from the sheets: each PC's usual round, with nova options (area spells, Twinned Spell, Extra Attack) counted on a fresh rest. **RTC under 2 means the fight is over before RTD matters**, whatever tier it claims. A fight meant to sting wants RTC 3+.
+- **One-hit bodies** — a monster whose HP is at or below one average PC hit usually dies before its first turn. Count each one as **half a body** in the action economy, and expect area damage to remove several at once. Six of them are not six threats. Every fight meant to sting needs at least one creature that survives two average hits.
+- **Area damage counts per body hit.** For each area spell the party holds, count how many enemies it reaches *in the plan's own positions*, and multiply. Enemies holding a station together (behind a barricade, around a cart, in a doorway) are a line or a sphere waiting to happen: a Lightning Bolt through four of them is ~100 damage, not the ~28 a single-target estimate books. Put the party's best area spell into party damage once, at full value, whenever the enemy layout allows it.
+- **Count round 0.** Readied actions, surprise, free turns before initiative, and set pieces the party plans (a charge, a sprung ambush, a cart driven into the yard) give the party a round before the monsters act. Book it as the party's nova plus its best area spell, take it off monster HP first, and only then compute RTC. **A fight meant to sting wants RTC 3+ after round 0.**
+- **Levers when RTC comes out short** (pick by fit, don't stack them all): spread the stations so no line or 20-ft sphere covers more than two bodies · give the anchor enough HP to survive round 0 and two average hits · stagger arrivals, so reinforcements land in round 2 or 3 where the opener can't reach them · keep one threat out of reach until it matters (in the air, behind a door, across water).
+
+Session 33 is the worked example. The plan booked ~85 party damage a round against a 203-HP floor (RTC ~2.4). At the table, a readied Lightning Bolt through four of the crew posted together behind the cart did ~100. With two free turns before initiative, that made ~125 before any enemy acted, and four of the ten were dead before the end of round 1.
 
 Tiers:
 
@@ -60,8 +70,8 @@ Tiers:
 
 1. Resolve the two tier picks **after the story hook is chosen** (`/session` Phase 4 scoping): DM prompt override > DM's scoping answer > frontmatter defaults. Propose tiers that fit the hook and flag discrepancies both ways — a story whose implied intensity contradicts the picked tiers gets reshaped or the tiers get changed, never silently bent. If the session shape is roleplay-only, skip steps 2–4 — plan against Non-Combat Stakes instead, and the Rest Clock simply carries forward unchanged.
 2. **Attrition tier** sets the round budget for the adventuring day; subtract the Rest Clock's rounds-since-long-rest to get this session's budget. Near-zero remainder means the long rest is the content — plan it as a scene (interrupted rests included), or push past budget as a deliberate lethality bump.
-3. **Lethality tier** sets CR targets and statblock selection (via `monster-lookup.ps1`), plus a tactics note in each encounter writeup (focus fire? kill-confirm? retreat triggers?).
-4. Sanity-check with RTD math against the Party Profile above — XP-threshold tables (DMG 2014) run inaccurate at high levels and against optimized parties. Use the XP budget as a first pass only; tune by RTD and rounds-per-rest.
+3. **Lethality tier** sets CR targets and statblock selection (via `monster-lookup.py`), plus a tactics note in each encounter writeup (focus fire? kill-confirm? retreat triggers?).
+4. **State the XP band first.** Compare adjusted XP to the party's DMG 2014 thresholds and write the band (under Easy / Easy / Medium / Hard / Deadly) in the encounter writeup. Then sanity-check against the Party Profile above with **RTD and RTC**. XP-threshold tables run inaccurate at high levels and against optimized parties. Use the XP budget as a first pass only, and tune by RTD, RTC and rounds-per-rest.
 
 ## Skill Challenge DCs
 

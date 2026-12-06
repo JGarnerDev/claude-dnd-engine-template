@@ -16,7 +16,6 @@
 - **Wilderness** — open world locations
   - location/region — `#ffe0b2` — parchment/tan, geographic territory
   - location/wilderness — `#2e7d32` — dark forest, dense, wild
-  - location/biome — `#8bc34a` — yellow-green, terrain/climate type (ecological matrix)
 - **Dungeons** — `#6a1b9a` — dark, sinister, underground
 - **Terrain features** — `#a5d6a7` — sage green, physical geography
   - location/terrain-feature
@@ -42,11 +41,12 @@
   - mission — `#f06292` — active quest
   - act — `#ec407a` — story arc
   - campaign — `#ad1457` — overarching narrative
+  - pc-arc — `#ffca28` — yellow, a PC's provisional direction
 - **Meta** — `#e0e0e0` — design guidelines, non-story
 
 ## Available (reserved for future types)
 
-- Yellow `#ffca28`
+- Yellow-Green `#8bc34a`
 - Green `#66bb6a`
 - Yellow-Orange `#ffb300`
 - Light Grey `#bdbdbd`

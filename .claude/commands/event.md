@@ -1,3 +1,8 @@
+---
+description: "Generate world events (political, social, economic, military shifts) from the event pool, AI generation, or both."
+argument-hint: "[count|description] [--scale local|regional|global] [--add] [--from-pool] [--ai]"
+---
+
 Generate world events — political, social, economic, or military shifts that could reshape the campaign world. Draws from the pool in `data/world-events-pool.md`, AI generation, or both.
 
 **Arguments:**
@@ -33,7 +38,7 @@ Always read `data/world-events-pool.md`.
 
 If AI generation is needed (pool empty or sparse, `--ai` flag, or specific description provided):
 
-- Run `.\scripts\pitch-brief.ps1` for campaign tone and themes
+- Run `uv run scripts/pitch-brief.py` for campaign tone and themes
 - Note any player-contributed material relevant to the event's scale or type
 
 ---
@@ -44,8 +49,8 @@ If AI generation is needed (pool empty or sparse, `--ai` flag, or specific descr
 
 - **Specific description mode** (text description provided): run semantic search on that description to surface the most relevant pool entries before deciding on generation vs. pool use:
 
-  ```powershell
-  .\scripts\semantic-search.ps1 -Query "<event description>" -K 5
+  ```text
+  uv run scripts/semantic-search.py "<event description>" -k 5
   ```
 
   Prefer pool matches with score > 0.40 over AI generation — the pool exists to be used. If no strong matches, proceed to AI generation.
@@ -84,7 +89,7 @@ After presenting all events, offer one line:
 
 **Developing further:** Expand the event's setup, involved factions, NPCs, or consequences. Text only — no files.
 
-**Committing an event:** If the DM wants an event to actually happen in the world, begin entity creation. Read `meta/entity-creation.md`, then `meta/schemas/event.md`. Follow full entity creation protocol — confirm with DM before writing any file. When the event has a known in-world year, ask for it and set `timeline_date` (flat `"YYYY[-MM[-DD]]"`, year required, month/day to whatever precision is known) so the event plots on the `/timeline` world-history gantt. If the year is unknown or purely relative ("ages ago"), leave `timeline_date` blank and keep only the prose `date:`.
+**Committing an event:** If the DM wants an event to actually happen in the world, begin entity creation. Read `meta/entity-creation.md`, then `meta/schemas/event.md`. Follow full entity creation protocol — confirm with DM before writing any file.
 
 ---
 

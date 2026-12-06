@@ -7,6 +7,8 @@ tags:
 
 The base schema for every file in this campaign engine. All entities — regardless of type or subtype — must include this frontmatter. Type and subtype schemas extend this; they do not replace it.
 
+The machine-readable version is [`entity.schema.yaml`](entity.schema.yaml). Type schemas include it with `allOf: [{$ref: entity.schema.yaml}]`.
+
 ## Canonical Frontmatter
 
 ```yaml
@@ -41,7 +43,9 @@ known_by:
 
 owner: [[Player Character Name]]     # player who is narratively responsible for this entity
 
-contributed_by: <player-name>   # real-world player who created or submitted this entity
+contributed_by: <player> | party | pending   # real-world player who created it (lower-case name of their meta/players/ file); party = the whole group
+
+campaign: <tag>  # a campaign tag from scheduler/campaign/ (meta/campaigns.md); or a link to the campaign file (acts, party)
 
 description: "One-sentence summary shown in Obsidian hover previews."
 ---
@@ -69,7 +73,7 @@ supersedes: [[data/path/to/entity]]      # data/ draft this entry replaces
 Entities canonized through PC backstory ingestion (not from a played session) use a plain string for `source_session` instead of a wiki-link:
 
 ```yaml
-source_session: "player backstory (Character Name)"   # e.g. "player backstory (Iggy Wallaed)"
+source_session: "player backstory (Character Name)"   # e.g. "player backstory (Brin Ashvale)"
 confirmed_date: "pre-campaign"
 ```
 

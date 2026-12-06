@@ -74,8 +74,8 @@ balance = sum(spotlight + shared weight) / sum(all beat weight)  →  aim 0.5
 ```
 
 A big arc payoff tilts the lifetime ledger spotlight-heavy, so the campaign then *owes*
-agnostic material later — it self-corrects. Act and campaign finales (intentionally
-party-focused = agnostic) help rebalance; this is why we never clear the tally.
+agnostic material later — it self-corrects. Party-wide sessions (agnostic by design) help
+rebalance; this is why we never clear the tally.
 
 Alongside the lifetime number, a **recent-trend** readout over the **last 4 played sessions**
 keeps the nudge actionable, since the lifetime figure moves slowly late-campaign. The trend
@@ -134,10 +134,14 @@ normal-appetite PC — biased by balance (lean agnostic when the campaign owes i
 no hooks surfaces as *"needs a backstory pass,"* not a dead nag. Without this field the whole
 feature is inert.
 
+A PC's **PC arc** (`scheduler/arcs/`, rules in `meta/pc-arcs.md`) puts these hooks in order: its
+`next_step:` names the one or two hooks `/session` reaches for first. Hooks and their status stay
+on the PC file.
+
 ## How the Engine Uses This
 
 - **`/session` Phase 1** carries a spotlight readout next to the drought counter — lifetime
-  balance, recent trend (≥ 4 sessions), and the overdue PC — via `spotlight-balance.ps1`.
+  balance, recent trend (≥ 4 sessions), and the overdue PC — via `spotlight-balance.py`.
 - **`/session` planning** reads `spotlight_hooks:`, surfaces opportunities, and marks a hook
   `open → seeded` when the plan commits to it. Honors "never force."
 - **`/recap`** runs a per-scene tagging pass: classify + weight **every** beat (touches

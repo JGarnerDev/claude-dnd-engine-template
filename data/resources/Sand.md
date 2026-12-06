@@ -16,7 +16,7 @@ description: "Raw material for glass, mortar, and abrasives. Desert sand has uni
 trade_value: negligible
 accessibility: open
 consumers:
-  - [[Stormglass]] (silica base)
+  - "[[Stormglass]] (silica base)"
 ---
 
 Sand is found in desert, coastal. Raw material for glass, mortar, and abrasives. Desert sand has unique silica composition.

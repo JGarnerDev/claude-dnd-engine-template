@@ -14,6 +14,7 @@
     "node.placeholder": "#993333",
     "node.feature": "#ffffff"
   },
+
   "foam.graph.views": [
     {
       "name": "Default",
@@ -36,7 +37,6 @@
         { "id": "cities",            "label": "Cities",                 "match": { "property": "path", "value": "data/locations/cities" },          "color": "#aed581", "enabled": true },
         { "id": "shops",             "label": "Shops",                  "match": { "property": "path", "value": "data/locations/shops" },           "color": "#558b2f", "enabled": true },
         { "id": "buildings",         "label": "Buildings",              "match": { "property": "path", "value": "data/locations/buildings" },         "color": "#4caf50", "enabled": true },
-        { "id": "biomes",            "label": "Biomes",                 "match": { "property": "path", "value": "data/locations/biomes" },          "color": "#8bc34a", "enabled": true },
         { "id": "regions",           "label": "Regions",                "match": { "property": "path", "value": "data/locations/regions" },         "color": "#ffe0b2", "enabled": true },
         { "id": "wilderness",        "label": "Wilderness",             "match": { "property": "path", "value": "data/locations/wilderness" },      "color": "#2e7d32", "enabled": true },
         { "id": "dungeons",          "label": "Dungeons",               "match": { "property": "path", "value": "data/locations/dungeons" },        "color": "#6a1b9a", "enabled": true },
@@ -60,7 +60,6 @@
         { "id": "h-cities",          "label": "Cities (canon)",         "match": { "property": "path", "value": "historian/locations/cities" },     "color": "#aed581", "enabled": true },
         { "id": "h-shops",           "label": "Shops (canon)",          "match": { "property": "path", "value": "historian/locations/shops" },      "color": "#558b2f", "enabled": true },
         { "id": "h-buildings",       "label": "Buildings (canon)",      "match": { "property": "path", "value": "historian/locations/buildings" },    "color": "#4caf50", "enabled": true },
-        { "id": "h-biomes",          "label": "Biomes (canon)",         "match": { "property": "path", "value": "historian/locations/biomes" },     "color": "#8bc34a", "enabled": true },
         { "id": "h-regions",         "label": "Regions (canon)",        "match": { "property": "path", "value": "historian/locations/regions" },    "color": "#ffe0b2", "enabled": true },
         { "id": "h-wilderness",      "label": "Wilderness (canon)",     "match": { "property": "path", "value": "historian/locations/wilderness" }, "color": "#2e7d32", "enabled": true },
         { "id": "h-dungeons",        "label": "Dungeons (canon)",       "match": { "property": "path", "value": "historian/locations/dungeons" },   "color": "#6a1b9a", "enabled": true },
@@ -81,6 +80,7 @@
         { "id": "sessions-draft",    "label": "Sessions (draft)",       "match": { "property": "path", "value": "scheduler/sessions" },            "color": "#f48fb1", "enabled": true },
         { "id": "missions-active",   "label": "Missions (active)",      "match": { "property": "path", "value": "scheduler/missions" },            "color": "#f06292", "enabled": true },
         { "id": "acts-active",       "label": "Acts (active)",          "match": { "property": "path", "value": "scheduler/acts" },                "color": "#ec407a", "enabled": true },
+        { "id": "pc-arcs",           "label": "PC Arcs",                "match": { "property": "path", "value": "scheduler/arcs" },                "color": "#ffca28", "enabled": true },
         { "id": "campaign",          "label": "Campaign",               "match": { "property": "path", "value": "scheduler/campaign" },            "color": "#ad1457", "enabled": true },
         { "id": "meta",              "label": "Meta",                   "match": { "property": "path", "value": "meta" },                          "color": "#e0e0e0", "enabled": true }
       ]
@@ -95,15 +95,5 @@
         { "id": "meta",   "label": "Meta",              "match": { "property": "path", "value": "meta" },      "color": "#90a4ae", "enabled": true }
       ]
     }
-  ],
-  "[markdown]": {
-    "editor.formatOnSave": true,
-    "editor.formatOnPaste": true
-  },
-
-  // Markdown Preview Enhanced — dark preview page so the /timeline gantt charts
-  // (which carry their own dark %%{init}%% theme) read correctly. The charts also
-  // render in Obsidian natively; this only affects the VSCode MPE preview.
-  "markdown-preview-enhanced.previewTheme": "github-dark.css",
-  "markdown-preview-enhanced.mermaidTheme": "dark",
+  ]
 }

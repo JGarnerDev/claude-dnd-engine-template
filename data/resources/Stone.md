@@ -17,7 +17,7 @@ description: "Quarried for roads, walls, and foundations. Heavy enough to make s
 trade_value: negligible
 accessibility: open
 consumers:
-  - [[Ammunition]] (sling stones)
+  - "[[Ammunition]] (sling stones)"
 ---
 
 Stone is found in mountains, hills, quarries. Quarried for roads, walls, and foundations. Heavy enough to make shipping costs matter.

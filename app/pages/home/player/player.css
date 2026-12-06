@@ -1,0 +1,230 @@
+/* Player guide page. A phone gets one readable column. From 60rem the main column
+   is centred with the right rail (Skills, Notes) in a sticky column at its right and
+   the left rail (Abilities, Roleplay) under it; from 72rem the left rail moves to its
+   own sticky column at the left. */
+.pg-root {
+  container-type: inline-size;
+}
+.pg-layout,
+.pg-empty-page {
+  max-width: 46rem;
+  margin: 0 auto;
+}
+.pg-main {
+  min-width: 0;
+}
+.pg-side {
+  display: none;
+}
+@container (min-width: 60rem) {
+  .pg-layout-rail {
+    display: grid;
+    grid-template-columns: minmax(var(--ui-space-6), 1fr) minmax(0, 52rem) minmax(15rem, 1fr);
+    gap: var(--ui-space-4);
+    align-items: start;
+    max-width: none;
+  }
+  .pg-layout-rail .pg-main {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+  }
+  .pg-layout-rail .pg-notes-phone {
+    display: none;
+  }
+  .pg-side {
+    position: sticky;
+    top: var(--ui-space-4);
+    grid-column: 3;
+    display: flex;
+    flex-direction: column;
+    gap: var(--ui-space-3);
+    max-width: 22rem;
+    /* A rail taller than the screen scrolls on its own, so its foot stays reachable. */
+    max-height: calc(100dvh - 2 * var(--ui-space-4));
+    overflow-y: auto;
+  }
+  .pg-side-right {
+    grid-row: 1;
+  }
+  .pg-side-left {
+    grid-row: 2;
+  }
+  .pg-layout-rail:not(:has(.pg-side-right)) .pg-side-left {
+    grid-row: 1;
+  }
+}
+@container (min-width: 72rem) {
+  .pg-layout-rail {
+    grid-template-columns: minmax(15rem, 1fr) minmax(0, 52rem) minmax(15rem, 1fr);
+  }
+  .pg-layout-rail .pg-main {
+    grid-row: 1;
+  }
+  .pg-side-left,
+  .pg-layout-rail:not(:has(.pg-side-right)) .pg-side-left {
+    grid-column: 1;
+    grid-row: 1;
+    justify-self: end;
+    width: 100%;
+  }
+}
+
+/* Phone width: the tab strip scrolls sideways; long words in prose wrap. */
+.pg-tabs {
+  overflow-x: auto;
+}
+.pg-root .pg-card {
+  overflow-wrap: anywhere;
+}
+
+/* Plays: tap targets that open their text inside the card. */
+.pg-tiles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ui-space-2);
+}
+.pg-tile {
+  min-height: var(--ui-tap);
+  padding: var(--ui-space-1) var(--ui-space-3);
+  border: 1px solid var(--ui-border);
+  border-radius: var(--ui-radius);
+  background: var(--ui-surface-hi);
+  color: var(--ui-text);
+  font: inherit;
+  font-size: var(--ui-font-size-sm);
+  text-align: left;
+  cursor: pointer;
+}
+/* The concentration mark: a small pill after a tile's label, or before the open text. */
+.pg-mark-tile {
+  margin-inline-start: var(--ui-space-1);
+}
+.pg-mark-open {
+  margin-inline-end: var(--ui-space-2);
+}
+.pg-open-item p {
+  margin: 0;
+}
+.pg-open-item .pg-upcast {
+  margin-top: var(--ui-space-1);
+  color: var(--ui-muted);
+  font-size: var(--ui-font-size-sm);
+}
+.pg-open-item .pg-tip {
+  margin-top: var(--ui-space-2);
+}
+.pg-bullets {
+  margin: var(--ui-space-1) 0 0;
+  padding-inline-start: var(--ui-space-4);
+}
+/* A card's spells: a Spells divider, then one indented sublist per level. */
+.pg-tiles + .pg-spells,
+.pg-open + .pg-spells {
+  margin-top: var(--ui-space-3);
+}
+.pg-level {
+  padding-inline-start: var(--ui-space-3);
+  border-inline-start: 2px solid var(--ui-border);
+}
+.pg-level + .pg-level {
+  margin-top: var(--ui-space-2);
+}
+.pg-level-title {
+  margin: 0 0 var(--ui-space-1);
+  color: var(--ui-muted);
+  font-size: var(--ui-font-size-xs);
+}
+/* A named divider (a guide's `####`) between runs of tiles in one card. */
+.pg-run + .pg-run {
+  margin-top: var(--ui-space-3);
+}
+.pg-divider {
+  display: flex;
+  align-items: center;
+  gap: var(--ui-space-2);
+  margin: 0 0 var(--ui-space-2);
+  color: var(--ui-muted);
+  font-size: var(--ui-font-size-xs);
+  font-weight: var(--ui-weight-strong);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.pg-divider::after {
+  content: "";
+  flex: 1;
+  border-top: 1px solid var(--ui-border);
+}
+.pg-tile:hover,
+.pg-tile:focus-visible {
+  border-color: var(--ui-accent);
+}
+.pg-tile-big {
+  flex: 1 1 45%;
+  font-size: var(--ui-font-size-md);
+  font-weight: var(--ui-weight-bold);
+}
+.pg-tile-on {
+  border-color: var(--ui-accent);
+  background: color-mix(in srgb, var(--ui-accent) 18%, var(--ui-surface-hi));
+}
+.pg-tile-fav {
+  border-color: var(--ui-hue-amber);
+  box-shadow: inset 0 0 0 1px var(--ui-hue-amber);
+}
+.pg-open-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ui-space-2);
+}
+.pg-fav-toggle {
+  min-height: var(--ui-tap);
+  padding: 0 var(--ui-space-2);
+  border: 1px solid var(--ui-border);
+  border-radius: var(--ui-radius);
+  background: transparent;
+  color: var(--ui-muted);
+  font: inherit;
+  font-size: var(--ui-font-size-xs);
+  cursor: pointer;
+  white-space: nowrap;
+}
+.pg-fav-toggle:hover,
+.pg-fav-toggle:focus-visible {
+  border-color: var(--ui-hue-amber);
+}
+.pg-fav-toggle-on {
+  border-color: var(--ui-hue-amber);
+  color: var(--ui-text);
+}
+.pg-open {
+  margin-top: var(--ui-space-2);
+  padding: var(--ui-space-2) var(--ui-space-3);
+  border-left: 3px solid var(--ui-accent);
+  border-radius: var(--ui-radius-sm);
+  background: var(--ui-surface-hi);
+  overflow-wrap: anywhere;
+}
+.pg-open-item {
+  margin: var(--ui-space-1) 0 0;
+}
+.pg-crumb {
+  margin: 0;
+  color: var(--ui-muted);
+  font-size: var(--ui-font-size-xs);
+}
+.pg-note {
+  margin: 0 0 var(--ui-space-2);
+  color: var(--ui-muted);
+  font-size: var(--ui-font-size-sm);
+}
+.pg-lines {
+  margin: var(--ui-space-2) 0 0;
+  padding-left: var(--ui-space-4);
+  font-size: var(--ui-font-size-sm);
+}
+
+/* Two-line stat labels (Spell / DC) centre under their number. */
+.pg-stat-row {
+  text-align: center;
+}

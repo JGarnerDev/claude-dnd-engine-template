@@ -1,0 +1,35 @@
+/* Mysteries slide (Mysteries.tsx, meta/recap-slides.md): eight numbered question cards
+   in two columns, inside the slides Stage (slides.css). Tokens only; the card's hue
+   (--ui-hue) is the recap hue from hues.ts. */
+.my-grid {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  counter-reset: my;
+  max-height: 70vh;
+  overflow: auto;
+}
+.my-card {
+  counter-increment: my;
+  display: flex;
+  align-items: flex-start;
+  gap: var(--ui-space-3);
+  font-size: var(--ui-font-size-lg);
+}
+.my-card::before {
+  content: counter(my);
+  flex: none;
+  min-width: 1.6em;
+  font-weight: var(--ui-weight-bold);
+  font-variant-numeric: tabular-nums;
+  color: var(--ui-hue);
+}
+.my-q {
+  line-height: 1.35;
+}
+
+@media (max-width: 700px) {
+  .my-grid {
+    grid-template-columns: 1fr;
+  }
+}

@@ -1,0 +1,86 @@
+/* Reputation slide (Reputation.tsx, meta/reputation.md): arcade-score cards per PC, two to
+   a row so a full party fits one screen, inside the slides Stage (slides.css). Tokens only;
+   fame and infamy hues come from TRACK_HUE in Reputation.tsx. */
+.rp-wrap {
+  max-height: 68vh;
+  max-width: 75rem;
+  overflow: auto;
+  padding-right: var(--ui-space-5);
+  scrollbar-gutter: stable;
+}
+.rp-party b {
+  margin-left: var(--ui-space-2);
+  font-size: 1.5em;
+}
+.rp-party-tier {
+  margin-left: var(--ui-space-2);
+  color: var(--ui-text);
+}
+.rp-grid {
+  align-items: start;
+}
+
+/* The card: name on the left, tracks and deeds on the right. */
+.rp-pc {
+  display: grid;
+  grid-template-columns: minmax(4.5em, max-content) 1fr;
+  column-gap: var(--ui-space-4);
+  align-items: baseline;
+}
+.rp-name {
+  white-space: nowrap;
+}
+.rp-body {
+  min-width: 0;
+}
+.rp-known {
+  margin-top: var(--ui-space-1);
+  font-style: italic;
+  line-height: 1.35;
+}
+.rp-deeds {
+  margin-top: var(--ui-space-1);
+}
+.rp-deed {
+  display: flex;
+  gap: var(--ui-space-3);
+  align-items: baseline;
+  line-height: 1.35;
+  color: var(--ui-muted);
+}
+.rp-pts {
+  min-width: 5ch;
+}
+
+/* Tier-up banners pop in; --ui-hue is the track's hue. */
+.rp-banners {
+  grid-column: 1 / -1;
+  margin-bottom: var(--ui-space-2);
+}
+.rp-banner {
+  padding: var(--ui-space-1) var(--ui-space-3);
+  border: 2px solid var(--ui-hue);
+  border-radius: var(--ui-radius-sm);
+  font-size: var(--ui-font-size-sm);
+  font-weight: var(--ui-weight-bold);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ui-hue);
+  animation: rp-pop 0.35s cubic-bezier(0.2, 1.4, 0.4, 1) both;
+}
+
+@keyframes rp-pop {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .rp-banner {
+    animation: none;
+  }
+}

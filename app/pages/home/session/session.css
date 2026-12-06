@@ -1,0 +1,610 @@
+/* Session runner (runner.ts), on jeff-ui's ink theme (data-theme on .sr-root in
+   Runner.tsx). Colors are theme tokens only: the kind and voice hues live in hues.ts
+   and arrive as hue props, or as an inline --ui-hue that the rules here read. */
+
+@layer ui.base, ui.elements, ui.components, ui.layout;
+
+/* Bare buttons take the runner's type. Layered, so jeff-ui's buttons keep their look. */
+@layer ui.elements {
+  .sr-root button {
+    font: inherit;
+    color: inherit;
+  }
+}
+.sr-root code {
+  font-size: 0.88em;
+  background: var(--ui-surface);
+  padding: 0.05em 0.35em;
+  border-radius: var(--ui-radius-sm);
+}
+
+/* Scene page (Scene.tsx): the column's width */
+.sr-scene {
+  position: relative;
+  width: 100%;
+  max-width: 880px;
+  margin-inline: auto;
+}
+
+/* The enemy stat line: name, stats, attacks, HP (stacks under 720px, below) */
+.sr-enemy-row {
+  display: grid;
+  grid-template-columns: minmax(150px, 1fr) minmax(130px, 0.9fr) 2fr auto;
+  gap: var(--ui-space-3);
+  align-items: baseline;
+  font-size: var(--ui-font-size-sm);
+}
+.sr-enemy-name {
+  font-weight: var(--ui-weight-strong);
+}
+.sr-enemy-stats,
+.sr-hp-val {
+  font-variant-numeric: tabular-nums;
+}
+.sr-enemy-atk {
+  color: var(--ui-muted);
+  display: flex;
+  flex-direction: column;
+}
+.sr-hp {
+  display: inline-flex;
+  align-items: baseline;
+  gap: var(--ui-space-2);
+  white-space: nowrap;
+}
+.sr-hp-val {
+  color: var(--ui-muted);
+}
+.sr-hp-val b {
+  color: var(--ui-text);
+}
+/* A small TextInput inside the stat line */
+.sr-hp-in {
+  inline-size: 5em;
+}
+.sr-enemy.is-down .sr-enemy-row {
+  opacity: 0.5;
+}
+.sr-enemy.is-down .sr-enemy-name {
+  text-decoration: line-through;
+}
+.sr-enemy.is-down .sr-hp-val b {
+  color: var(--ui-err);
+}
+.sr-enemy.is-unmatched {
+  padding-block: var(--ui-space-1);
+  font-size: var(--ui-font-size-sm);
+}
+
+/* The HP log: a scrolling list of round, what was typed, undo */
+.sr-hplog ol {
+  max-height: 200px;
+  overflow-y: auto;
+}
+.sr-hplog li {
+  display: grid;
+  grid-template-columns: 6.8em 1fr auto;
+  gap: var(--ui-space-2);
+  align-items: baseline;
+  font-size: var(--ui-font-size-sm);
+  font-variant-numeric: tabular-nums;
+}
+.sr-hplog li.is-undone .sr-hplog-what {
+  text-decoration: line-through;
+  opacity: 0.5;
+}
+.sr-hplog-at {
+  color: var(--ui-muted);
+}
+
+/* Steps (Steps.tsx): done steps faded, the open one raised with a thin gold edge */
+.sr-step {
+  background: var(--ui-surface);
+  border: 1px solid var(--ui-border);
+  border-radius: var(--ui-radius);
+}
+.sr-step-head {
+  display: flex;
+  align-items: baseline;
+  gap: var(--ui-space-3);
+  width: 100%;
+  text-align: left;
+  background: none;
+  border: none;
+  font-size: var(--ui-font-size-md);
+}
+.sr-step-num {
+  min-width: 1.4em;
+  text-align: right;
+}
+.sr-step-title {
+  flex: 1;
+  font-weight: var(--ui-weight-strong);
+}
+.sr-step.is-done {
+  opacity: 0.55;
+  background: transparent;
+}
+.sr-step.is-current {
+  border-color: color-mix(in srgb, var(--ui-accent) 50%, var(--ui-border));
+  box-shadow: inset 2px 0 0 var(--ui-accent);
+  background: var(--ui-surface-hi);
+}
+.sr-step.is-current .sr-step-head {
+  font-size: var(--ui-font-size-lg);
+}
+.sr-mark,
+.sr-edge {
+  white-space: nowrap;
+}
+
+/* "Previously on..." card (Recap.tsx): one type style (style pass item 21), so
+   the lead and the TL;DR share the written recap's Prose size, and the nested lists
+   sit tight */
+.sr-recap-lead,
+.sr-recap-tldr {
+  font-size: var(--ui-font-size-md);
+}
+.sr-recap-tldr ul {
+  margin-top: var(--ui-space-1);
+}
+
+/* Prompt book (PromptBook.tsx): one block per bullet, its voice a small label above
+   the text (style pass item 15). Each block's --ui-hue is its voice (hues.ts
+   VOICE_HUE). One box style (items 14, 18): a borderless fill, tinted for a choice,
+   a fight or a watch item that came true; SAY lines upright serif on a gold rule. */
+.sr-step-body {
+  padding: 0 var(--ui-space-4) var(--ui-space-4);
+  --sr-pb-fill: color-mix(in srgb, var(--ui-text) 5%, transparent);
+}
+.sr-pb {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ui-space-1);
+  padding: var(--ui-space-2) 0;
+}
+.sr-pb-gut {
+  display: flex;
+  align-items: baseline;
+  gap: var(--ui-space-2);
+  min-width: 0;
+}
+.sr-pb-gut small {
+  font-size: var(--ui-font-size-xs);
+  line-height: var(--ui-line-height-tight);
+  color: var(--ui-muted);
+  overflow-wrap: anywhere;
+}
+.sr-pb-text {
+  min-width: 0;
+}
+.sr-pb-time .sr-pb-text {
+  font-weight: var(--ui-weight-strong);
+  color: var(--ui-hue);
+}
+.sr-pb-say .sr-pb-text {
+  padding: var(--ui-space-1) 0 var(--ui-space-1) var(--ui-space-3);
+  border-left: 2px solid var(--ui-accent);
+}
+.sr-pb-choice .sr-pb-text,
+.sr-pb-watch .sr-pb-text,
+.sr-pb-private .sr-pb-text,
+.sr-pb-intro .sr-pb-text,
+.sr-pb-fight .sr-pb-text {
+  background: var(--sr-pb-fill, var(--ui-surface));
+  border-radius: var(--ui-radius);
+  padding: var(--ui-space-2) var(--ui-space-3);
+}
+.sr-pb-choice .sr-pb-text,
+.sr-pb-fight .sr-pb-text {
+  background: color-mix(in srgb, var(--ui-hue) 12%, transparent);
+}
+.sr-pb-say blockquote {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+}
+.sr-pb-say blockquote,
+.sr-md .sr-say {
+  font-family: var(--ui-font-serif);
+  color: var(--ui-text);
+  font-style: normal; /* upright: read-aloud text is the clearest on the page (style pass D2) */
+  font-size: var(--ui-font-size-md);
+  line-height: var(--ui-line-height-loose);
+}
+.sr-pb-do .sr-md {
+  font-family: var(--ui-font-mono);
+  font-size: var(--ui-font-size-sm);
+}
+.sr-private-list li {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  column-gap: var(--ui-space-3);
+  align-items: start;
+}
+.sr-private-label {
+  grid-column: 1 / -1;
+}
+
+/* Search hits in the side panel */
+.sr-panel-body mark {
+  background: color-mix(in srgb, var(--ui-hue-plum) 35%, transparent);
+  color: inherit;
+  border-radius: var(--ui-radius-sm);
+}
+
+/* Beat and scene chips (RefChips.tsx): hued Buttons led by a solid number Badge */
+.sr-bref {
+  display: inline-flex;
+  align-items: baseline;
+  gap: var(--ui-space-1);
+  max-width: 100%;
+  white-space: nowrap;
+  vertical-align: baseline;
+  /* fits the line it sits in (style pass item 16) */
+  padding-block: 0;
+  line-height: var(--ui-line-height-tight);
+}
+.sr-bref.is-here {
+  border-style: dashed;
+}
+.sr-sh-quiet strong {
+  font-weight: inherit;
+}
+.sr-cardref::after {
+  content: " ↗";
+  font-size: var(--ui-font-size-xs);
+}
+.sr-root code.sr-ref-missing {
+  text-decoration: underline dotted;
+  text-underline-offset: 3px;
+  cursor: help;
+  color: var(--ui-muted);
+}
+
+/* Fight bar (FightBar.tsx): pinned at the top of the notes while a fight runs.
+   --ui-hue is the combat hue, or the boss hue in a boss fight. */
+.sr-strip {
+  position: sticky;
+  top: -18px;
+  z-index: 6;
+  margin: 0 -6px var(--ui-space-3);
+  display: flex;
+  flex-direction: column;
+  gap: var(--ui-space-2);
+  padding: var(--ui-space-2) var(--ui-space-3);
+  border-radius: var(--ui-radius);
+  background: color-mix(in srgb, var(--ui-hue) 16%, var(--ui-bg));
+  border: 1px solid var(--ui-hue);
+  box-shadow: var(--ui-shadow-sm);
+}
+.sr-strip-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ui-space-2) var(--ui-space-4);
+}
+.sr-round {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ui-space-2);
+}
+.sr-round output {
+  display: inline-block;
+  min-width: 1.4em;
+  text-align: center;
+  font-size: var(--ui-font-size-lg);
+  font-weight: var(--ui-weight-bold);
+  font-variant-numeric: tabular-nums;
+}
+/* Alerts: --ui-hue is the watch hue here */
+.sr-strip-alerts {
+  flex: 1;
+  min-width: 14em;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--ui-space-1);
+}
+.sr-strip-alerts:empty {
+  display: none;
+}
+.sr-alert.is-now::before {
+  content: "NOW";
+  margin-right: var(--ui-space-2);
+  padding: 0 var(--ui-space-1);
+  border-radius: var(--ui-radius-sm);
+  background: var(--ui-hue);
+  color: var(--ui-bg);
+  font-size: var(--ui-font-size-xs);
+  font-weight: var(--ui-weight-bold);
+  letter-spacing: 0.06em;
+}
+
+/* HP chips: --hc is the band color (ok, hurt, low, down) */
+.sr-strip-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ui-space-1);
+}
+.sr-hpchip-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ui-space-1);
+}
+.sr-hpchip {
+  --hc: var(--ui-ok);
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ui-space-2);
+  font-variant-numeric: tabular-nums;
+}
+.sr-hpchip i {
+  width: 6px;
+  height: 18px;
+  border-radius: var(--ui-radius-sm);
+  background: var(--hc);
+}
+.sr-hpchip.is-hurt {
+  --hc: var(--ui-warn);
+}
+.sr-hpchip.is-low {
+  --hc: var(--ui-err);
+}
+.sr-hpchip.is-down {
+  --hc: var(--ui-muted);
+  opacity: 0.45;
+  text-decoration: line-through;
+}
+.sr-hpchip.is-picked {
+  border-color: var(--ui-accent);
+  background: var(--ui-surface-hi);
+}
+.sr-hpchip.is-phase {
+  border-color: var(--ui-err);
+}
+.sr-hpchip.is-coming {
+  opacity: 0.5;
+  border-style: dashed;
+}
+/* A boss chip's HP meter, with a tick at each phase */
+.sr-meter {
+  position: relative;
+  display: inline-block;
+  width: 56px;
+  height: 5px;
+  border-radius: var(--ui-radius-sm);
+  background: var(--ui-border);
+}
+.sr-meter-fill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  border-radius: inherit;
+  background: var(--hc);
+}
+.sr-meter-tick {
+  position: absolute;
+  top: -3px;
+  bottom: -3px;
+  width: 2px;
+  margin-left: -1px;
+  background: var(--ui-text);
+}
+
+/* The picked enemy: its damage box and card */
+.sr-strip-quick {
+  display: flex;
+  align-items: center;
+  gap: var(--ui-space-2);
+  font-size: var(--ui-font-size-sm);
+}
+.sr-strip-in {
+  inline-size: 6em;
+}
+.sr-strip-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ui-space-1);
+  margin-top: var(--ui-space-2);
+  max-height: 55vh;
+  overflow: auto;
+  font-size: var(--ui-font-size-sm);
+}
+.sr-strip-card-atk {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ui-space-1) var(--ui-space-4);
+}
+.sr-strip-card-rolls {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--ui-space-3);
+}
+.sr-strip-card-rolls .sr-roll-log {
+  flex: 1;
+  margin: 0;
+}
+.sr-strip-card-rolls .sr-roll-clear {
+  flex: none;
+}
+.sr-strip-card .sr-roll-log li:nth-child(n + 3) {
+  display: none;
+}
+
+/* Arrivals in the Enemies box */
+.sr-arrives {
+  white-space: nowrap;
+}
+.sr-enemy.is-coming .sr-enemy-row,
+.sr-enemy.is-unmatched.is-coming {
+  opacity: 0.55;
+}
+
+@media (max-width: 720px) {
+  /* Enemy rows stack: name and HP on top, stats and attacks under them */
+  .sr-enemy-row {
+    grid-template-columns: minmax(0, 1fr) auto;
+    row-gap: var(--ui-space-1);
+  }
+  .sr-enemy-row > .sr-hp {
+    grid-column: 2;
+    grid-row: 1;
+  }
+  .sr-enemy-stats,
+  .sr-enemy-atk {
+    grid-column: 1 / -1;
+  }
+  .sr-main {
+    overflow-wrap: anywhere;
+  }
+  /* Step rows wrap: the title takes the first line, marks and When pills drop under it */
+  .sr-step-head {
+    flex-wrap: wrap;
+    row-gap: var(--ui-space-1);
+  }
+  .sr-step-title {
+    flex: 1 1 60%;
+    min-width: 0;
+  }
+  .sr-when {
+    white-space: normal;
+  }
+}
+
+/* Watch items light up when they come true */
+.sr-pb-watch.is-now .sr-pb-text {
+  background: color-mix(in srgb, var(--ui-hue) 14%, transparent);
+}
+.sr-pb-watch.is-now .sr-pb-voice::after {
+  content: " · now";
+}
+.sr-pb-watch li.is-now {
+  list-style: none;
+  margin-left: -1.1em;
+  padding: 0 var(--ui-space-1);
+  border-radius: var(--ui-radius-sm);
+  background: color-mix(in srgb, var(--ui-hue) 16%, transparent);
+}
+.sr-pb-watch li.is-now::before {
+  content: "NOW";
+  font-size: var(--ui-font-size-xs);
+  font-weight: var(--ui-weight-bold);
+  letter-spacing: 0.06em;
+  color: var(--ui-bg);
+  background: var(--ui-hue);
+  border-radius: var(--ui-radius-sm);
+  padding: 0 var(--ui-space-1);
+  margin-right: var(--ui-space-2);
+}
+
+/* When pills on step rows (a Badge in the watch hue, solid once ready) */
+.sr-when {
+  white-space: nowrap;
+}
+.sr-when::before {
+  content: "when ";
+  opacity: 0.7;
+}
+.sr-when.is-ready::before {
+  content: "ready · ";
+}
+
+/* Fight and boss rails down the step list */
+.sr-steps.has-rails > .sr-step {
+  position: relative;
+  margin-left: 26px;
+}
+.sr-rails {
+  position: absolute;
+  left: -26px;
+  top: -4px;
+  bottom: -4px;
+  width: 22px;
+}
+.sr-r {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 3px;
+}
+.sr-r-fight {
+  left: 3px;
+}
+.sr-r-boss {
+  left: 13px;
+}
+.sr-r.is-start {
+  top: 18px;
+}
+.sr-r.is-start::before {
+  content: "";
+  position: absolute;
+  top: -4px;
+  left: -3px;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: inherit;
+}
+.sr-r.is-end {
+  bottom: 24px;
+}
+.sr-r.is-end::after {
+  content: "";
+  position: absolute;
+  bottom: -2px;
+  left: -3px;
+  width: 9px;
+  height: 3px;
+  background: inherit;
+}
+@media (max-width: 720px) {
+  .sr-steps.has-rails > .sr-step {
+    margin-left: 16px;
+  }
+  .sr-rails {
+    left: -16px;
+    width: 14px;
+  }
+  .sr-r-boss {
+    left: 9px;
+  }
+  .sr-r-fight {
+    left: 1px;
+  }
+}
+
+/* Side panel rows (Panel.tsx, style pass step 8): flush rows in divided lists. A
+   PC's status and class each take one muted line under the name. */
+.sr-pc-status,
+.sr-pc-class {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.sr-pc-class {
+  font-size: var(--ui-font-size-xs);
+}
+
+/* An entity (EntityView.tsx): the file link ends the tag row; field lines from the
+   body read as a definition list */
+.sr-ent-tags .sr-openfile {
+  margin-inline-start: auto;
+  font-size: var(--ui-font-size-xs);
+}
+.sr-ent-fields {
+  margin-block: var(--ui-space-2);
+}
+
+/* The map rail (Rail.tsx, style pass step 9): one line that scrolls sideways, never
+   wraps; the current chip scrolls itself into view */
+.sr-rail {
+  overflow-x: auto;
+  scrollbar-width: thin;
+}
+.sr-rail-group,
+.sr-rail-label {
+  flex-shrink: 0;
+  white-space: nowrap;
+}

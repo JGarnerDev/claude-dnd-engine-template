@@ -1,6 +1,6 @@
 # validate-refs.ps1 -- instruction-file reference lint.
 # consumers: CLAUDE.md -- update these if usage, flags, or output format change.
-# validate.ps1 covers the entity graph ([[wiki-links]], frontmatter). This covers the
+# validate.py covers the entity graph ([[wiki-links]], frontmatter). This covers the
 # OTHER dependency surface: plain path references between instruction files --
 # CLAUDE.md files, command specs, meta docs, tests -- pointing at files that were
 # renamed or deleted. Catches drift like `scheduler/campaign.md` going stale after
@@ -33,7 +33,7 @@ $sources = $sources | Where-Object { $_ } | Sort-Object FullName -Unique
 # Path-like refs: known top-level dir, then a relative path ending in a tracked extension.
 # Char class excludes <>{}$* so placeholder/example paths never match.
 # The (?<![\w-]) lookbehind stops a dir token from matching mid-word -- e.g. the `maps`
-# inside `fetch-maps.ps1` must not be picked up as a bare `maps.ps1` reference.
+# inside `fetch-maps.py` must not be picked up as a bare `maps.py` reference.
 $refPattern = '(?<![\w-])(?:\.\\|\./)?(?:\.claude[/\\]commands|meta|scripts|data|historian|scheduler|maps|tests|recaps|questionnaires)[a-zA-Z0-9._/\\-]*\.(?:md|ps1|py)'
 
 # Paths that are intentionally referenced but absent (planned files, doc examples).

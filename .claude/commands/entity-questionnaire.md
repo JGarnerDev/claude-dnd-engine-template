@@ -1,3 +1,8 @@
+---
+description: "Generate a player-facing questionnaire for designing a world entity, or ingest a filled one through balance review. Auto-triggered by a CLAUDE-INGEST block."
+argument-hint: "[--type <type>] [--name <text>] [--concept <text>] [--player <name>] [--registry-id <id>] [--output] [--ingest <file|paste>]"
+---
+
 Generate a player-facing questionnaire for designing any world entity. Output is a clean shareable markdown document — no YAML, no schema jargon. Suitable to paste into Discord, email, or a shared doc.
 
 Also handles **ingestion**: when a filled questionnaire is returned (by file, paste, or conversational message), run balance review before creating any entity. If a message or file contains a `<!-- CLAUDE-INGEST -->` block, treat it as a pending ingestion automatically — no explicit flag needed.
@@ -34,12 +39,12 @@ Do not ask about optional parameters that have sensible defaults.
 
 Read `meta/entity-creation.md` to find the correct schema file for `--type`. Then read `meta/schemas/{schema}.md` — specifically the **Player Form** and **Form → Frontmatter Mapping** sections.
 
-Run `.\scripts\free-entities.ps1 -Type <type>` to get existing free entities of this type. Scan for any that share the same origin, function, or key trait as the concept.
+Run `uv run scripts/free-entities.py --type <type>` to get existing free entities of this type. Scan for any that share the same origin, function, or key trait as the concept.
 
 Also run semantic search on the concept to catch cross-type duplicates — entities that serve the same narrative role under a different type:
 
-```powershell
-.\scripts\semantic-search.ps1 -Query "<concept text>" -K 5
+```text
+uv run scripts/semantic-search.py "<concept text>" -k 5
 ```
 
 Flag any result with score > 0.40 as a potential overlap regardless of type. Surface all overlaps silently — only in the DM note (Phase 4).
@@ -73,7 +78,7 @@ Write labels and explanations in a tone that feels like a collaborative creative
 
 ### Phase 4 — Format & Output
 
-```text
+```markdown
 <!-- CLAUDE-INGEST
 type: entity-questionnaire
 entity_type: {type}
@@ -98,11 +103,11 @@ filled: false
 *Hand back to your DM when done. No right answers — the goal is enough detail to make this real.*
 ```
 
-Always write the questionnaire to `questionnaires/`. Name the file using kebab-case (lowercase, spaces → hyphens): `{player-kebab}-{name-kebab}.md` if both are known, `{player-kebab}-{type}.md` if no name, or `{name-kebab}.md` if no player. Report the path when done. The `--output` flag is now a no-op (output is always written).
+Always write the questionnaire to `questionnaires/`, inside the topic subfolder it belongs to (`questionnaires/world/<topic>/`, `questionnaires/<region-slug>/<topic>/`) — the tree is grouped by topic, not flat. Name the file using kebab-case (lowercase, spaces → hyphens): `{name-kebab}.md`, or `{type}.md` if there is no name. Report the path when done. The `--output` flag is now a no-op (output is always written).
 
 **Player type rules (cameo and patron — merged questionnaire):**
 
-- Filename suffix: `cameo` when invoked as cameo, `patron` when invoked as patron, `player` if role unspecified — e.g. `jonah-carson-cameo.md`
+- Filename suffix: `cameo` when invoked as cameo, `patron` when invoked as patron, `player` if role unspecified — e.g. `cameos/jonah-carson-cameo.md`
 - INGEST block: use `entity_type: player`; role is determined from the filled "How do you want to participate?" answer
 - INGEST action: `Filled questionnaire — run ingestion. Write to meta/players/{Full Name}.md.`
 - Title: `# {Full Name} — Player Registration`
@@ -137,18 +142,20 @@ Triggered by `--ingest <file>`, `--ingest paste`, or automatically whenever a me
 
 ### Ingest Phase 1 — Read Answers
 
-Parse the filled questionnaire. Extract what was answered and note blanks. Read `entity_type` from the CLAUDE-INGEST block to know which schema applies.
+Parse the filled questionnaire. Extract what was answered and note blanks. **Blanks are deliberate:** a question left empty is space the DM elaborates in play, not unfinished work. Note it in the entity body as "deliberately vague — DM elaborates in play", and don't generate a follow-up questionnaire or a todo entry for it unless the DM asks. Read `entity_type` from the CLAUDE-INGEST block to know which schema applies.
 
-If the file lives in `questionnaires/` and has real answers, set `filled: true` in its `CLAUDE-INGEST` block now (add the line if the file predates the marker). `/session` cameo detection and other scans rely on this marker — template `>` blockquote heuristics false-positive, and `questionnaires/` is gitignored so ripgrep-based tools can't see it (use POSIX grep via Bash).
+If the file lives in `questionnaires/` and has real answers, set `filled: true` in its `CLAUDE-INGEST` block now (add the line if the file predates the marker). `/session` cameo detection and other scans rely on this marker — template `>` blockquote heuristics false-positive, and `questionnaires/` is gitignored so ripgrep-based tools can't see it (use POSIX grep via Bash, recursively — the tree has topic subfolders).
+
+One-question-per-file entries in the world-design tree are different: they carry `status: open|answered|reference` frontmatter rather than a `CLAUDE-INGEST` block. Flip `status:` to `answered` instead of setting `filled:`.
 
 ---
 
 ### Ingest Phase 2 — Balance Review
 
-Read `meta/worldbuilding.md` (once). Run `.\scripts\free-entities.ps1 -Type <entity_type>` for current pool. Also run semantic search on the entity name and concept to detect cross-type thematic conflicts:
+Read `meta/worldbuilding.md` (once). Run `uv run scripts/free-entities.py --type <entity_type>` for current pool. Also run semantic search on the entity name and concept to detect cross-type thematic conflicts:
 
-```powershell
-.\scripts\semantic-search.ps1 -Query "<entity name> <concept summary>" -K 5
+```text
+uv run scripts/semantic-search.py "<entity name> <concept summary>" -k 5
 ```
 
 Results with score > 0.40 of a different type are potential hidden duplicates — assess under the **Overlap** dimension below.

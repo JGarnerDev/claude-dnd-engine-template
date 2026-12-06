@@ -1,3 +1,8 @@
+---
+description: "Generate a creative text pitch (campaign, region, npc, hook, and more). No files, no schema, no entity creation."
+argument-hint: "[--type <type>] [--count <n>] [--tone <tone>] [--setting <text>] [--hook <text>] [--party] [--scale brief|full] [--no-read]"
+---
+
 Generate a creative text pitch — no files, no schema, no entity creation. Pure flavor and ideas.
 
 **Arguments (all optional):**
@@ -34,7 +39,7 @@ If some arguments are provided, only ask about what's missing and genuinely ambi
 
 ## Phase 2 — Read Context (unless `--no-read`)
 
-Run `.\scripts\pitch-brief.ps1 -Type <type>` — this replaces manual reads of `meta/worldbuilding.md` and `pitch-log/pitch-history.md`. It outputs tone, themes, and history filtered to the requested type only.
+Run `uv run scripts/pitch-brief.py --type <type>` — this replaces manual reads of `meta/worldbuilding.md` and `pitch-log/pitch-history.md`. It outputs tone, themes, and history filtered to the requested type only.
 
 Additional reads:
 
@@ -44,8 +49,8 @@ Additional reads:
 
 Run semantic search to surface thematically matching pool entities that could seed the pitch:
 
-```powershell
-.\scripts\semantic-search.ps1 -Query "<type> <tone> <setting>" -Exists false -K 5
+```text
+uv run scripts/semantic-search.py "<type> <tone> <setting>" --exists false -k 5
 ```
 
 Scan results for contributed entities (`contributed_by` field) — prefer these as source material. Others may inspire names, details, or hooks. Do not force results into the pitch; use only what genuinely fits.
@@ -53,6 +58,8 @@ Scan results for contributed entities (`contributed_by` field) — prefer these 
 ---
 
 ## Phase 3 — Generate Pitch
+
+**Prose:** read `meta/prose-style.md` once. Pitches are lore-register: the most room for voice and the most prone to slop, so run its **While drafting** checklist on every pitch before showing it.
 
 **Anti-archetype step (mandatory, do not skip):** Before writing each pitch, silently identify the most obvious, default version of the requested type — the first thing anyone would reach for. Then explicitly avoid it. If pitch history is loaded, treat every archetype listed there as also forbidden. The goal is for each generation to occupy different narrative space than everything that came before.
 
@@ -113,9 +120,9 @@ Keep it to 2–3 lines total. Skip if `--no-read` or if no player-contributed en
 
 ## Phase 4 — Save Pitch History
 
-After Step 3a (briefs), append a 2–3 word archetype summary for each pitch to `pitch-log/pitch-history.md`. Do not wait for expansion. Format:
+After Step 3a (briefs), append a 2–3 word archetype summary for each pitch to `pitch-log/pitch-history.md`. Do not wait for expansion. That file (gitignored, local to each machine) is the only record of past pitches; it was deliberately cleared in June 2026, so never backfill it from memory or treat older archetypes as off-limits. Format:
 
-```text
+```markdown
 - {type}: {archetype summary}
 ```
 

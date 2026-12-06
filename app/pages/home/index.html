@@ -1,31 +1,28 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="ink" data-density="compact">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Campaign</title>
+    <!-- Read-aloud text (Spectral, the navy theme's --ui-font-serif); offline, Georgia stands in. -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Spectral:ital,wght@0,400;0,600;1,400&display=swap"
+    />
     <style>
-      /* Page chrome only — chart + tab styles load via the JS imports in view.ts. */
+      /* Page chrome only: each page fills the window. Page styles load via JS imports. */
       html,
-      body {
-        height: 100%;
-      }
-      body {
-        margin: 0;
-        background: #0f172a;
-        display: flex;
-        flex-direction: column;
-      }
+      body,
       #app {
-        flex: 1;
-        min-height: 0;
+        height: 100%;
       }
     </style>
   </head>
   <body>
     <div id="app"></div>
-    <!-- Explicit .ts: Vite's dev html-proxy resolver doesn't apply the .js->.ts
-         fallback that module-to-module imports use. -->
-    <script type="module" src="./main.ts"></script>
+    <!-- Absolute and explicit .tsx: nested routes (/strahd/run) would break a
+         relative path, and Vite's dev html-proxy resolver doesn't apply the
+         .js->.ts fallback that module-to-module imports use. -->
+    <script type="module" src="/shell/main.tsx"></script>
   </body>
 </html>

@@ -1,3 +1,8 @@
+---
+description: "Check a proposed fact, recap summary, or entity detail against historian canon for contradictions."
+argument-hint: "<claim> [--source historian|data|both] [-k <n>]"
+---
+
 Check a proposed fact, recap summary, or entity detail against historian canon for contradictions.
 
 **Arguments:**
@@ -16,8 +21,8 @@ Read-only. No generation, no file writes. Output is a conflict report — CLEAR,
 
 ## Phase 1 — Run Semantic Search
 
-```powershell
-.\scripts\semantic-search.ps1 -Query "<claim text>" -Source <source> -K <k>
+```text
+uv run scripts/semantic-search.py "<claim text>" --source <source> -k <k>
 ```
 
 ---

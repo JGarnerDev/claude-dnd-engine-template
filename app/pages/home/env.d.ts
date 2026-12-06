@@ -4,3 +4,17 @@ declare module "virtual:campaign-data" {
   const data: TimelineData | null;
   export default data;
 }
+
+// Ambient type for the player guide page's data, supplied by player-guide-plugin.
+declare module "virtual:player-guides" {
+  import type { GuideFile } from "./player/guide-file.js";
+  const files: GuideFile[];
+  export default files;
+}
+
+// Ambient type for the palette's and entity pages' index, supplied by entity-index-plugin.
+declare module "virtual:entity-index" {
+  import type { EntityIndex } from "./shell/entities.js";
+  const index: EntityIndex;
+  export default index;
+}

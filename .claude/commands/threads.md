@@ -1,3 +1,8 @@
+---
+description: "Surface forgotten or unresolved campaign threads: state-based scan plus semantic ranking against current story state."
+argument-hint: "[-k <n>]"
+---
+
 Surface forgotten or unresolved campaign threads. Combines state-based scanning with semantic ranking against current story state.
 
 **Arguments:** none required
@@ -16,8 +21,8 @@ Read-only. No generation, no file writes. Surfaces what the campaign is forgetti
 
 Run:
 
-```powershell
-.\scripts\session-state.ps1
+```text
+uv run scripts/session-state.py
 ```
 
 Extract: current cliffhanger (or most recent historian session cliffhanger), active mission hook, current act goal. This becomes the semantic anchor for relevance ranking.
@@ -28,8 +33,8 @@ Extract: current cliffhanger (or most recent historian session cliffhanger), act
 
 Run:
 
-```powershell
-.\scripts\threads-brief.ps1
+```text
+uv run scripts/threads-brief.py
 ```
 
 It collects, in one call: historian entities in unresolved states (`missing`, `imprisoned`, `transformed`, `unknown`, `stranded`, `captured`), living characters with `disposition: hostile`, and pending `Seeded:` lines from `meta/literary-devices.md` and `meta/campaign-design-preferences.md`. Do not manually sweep historian frontmatter or re-read the two meta files — the script output is the complete Phase 2 signal set.
@@ -45,14 +50,14 @@ Apply judgment to the raw output:
 
 Run semantic search using the story anchor from Phase 1:
 
-```powershell
-.\scripts\semantic-search.ps1 -Query "<cliffhanger + mission hook text>" -Source historian -K <k>
+```text
+uv run scripts/semantic-search.py "<cliffhanger + mission hook text>" --source historian -k <k>
 ```
 
 Then run against pool to surface free entities the story may be ready to use:
 
-```powershell
-.\scripts\semantic-search.ps1 -Query "<cliffhanger + mission hook text>" -Exists false -K 5
+```text
+uv run scripts/semantic-search.py "<cliffhanger + mission hook text>" --exists false -k 5
 ```
 
 ---

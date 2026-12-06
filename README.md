@@ -2,9 +2,11 @@
 
 A structured, version-controlled system for generating and tracking D&D campaign sessions using creative synthesis, campaign history, and design principles.
 
+**Engine version:** `0.2.0` — see [CHANGELOG.md](./CHANGELOG.md) for notable changes and [`meta/versioning.md`](./meta/versioning.md) for the bump rules.
+
 ## What This Is
 
-This engine generates sessions for your D&D campaign by synthesizing three layers:
+This engine generates D&D sessions by synthesizing three layers:
 
 1. **Creative pool** (`./data/`) — Free entities (NPCs, locations, factions, items, rumors) available for play
 2. **Campaign history** (`./historian/`) — Authoritative record of what actually happened
@@ -14,26 +16,88 @@ When you plan a session, the engine reads the campaign state and asks "what's th
 
 ## Setup
 
-**Requires:** Python 3.10, PowerShell, Claude Code (claude.ai/code)
+**Requires:** [uv](https://docs.astral.sh/uv/) (provisions Python 3.14 automatically — no separate Python install needed), Claude Code (claude.ai/code), and — for now — PowerShell (see [Running the scripts](#running-the-scripts) below; the remaining `.ps1` helpers are being migrated to Python).
 
-```powershell
-# Install Python dependency
-py -3.10 -m pip install -r requirements.txt
+```bash
+# Install Python dependencies (uv provisions Python 3.14 automatically if needed)
+uv sync
 
 # Build the semantic search index (~17s first run, downloads 79MB ONNX model)
-py -3.10 scripts\index-entities.py
+# Run under Python 3.13 — chromadb depends on the Pydantic V1 layer, which Pydantic
+# dropped on Python 3.14+ (chroma-core/chroma #5996). Same flag for semantic-search.py.
+uv run --python 3.13 scripts/index-entities.py
 
 # Enable auto-formatting of Markdown on commit (one time per clone)
-.\scripts\setup-hooks.ps1
+uv run scripts/setup-hooks.py
 ```
 
 The index is stored locally in `vector-index/` (gitignored) and must be built on each new clone. Re-run `index-entities.py` after bulk entity additions. Individual entity changes don't require a full rebuild — run with `--reset` only if the index feels stale.
 
+### DM pages (timeline and session runner)
+
+The timeline and the session runner are a React app in `app/`, served by the Vite dev server. It needs Node and npm.
+
+```bash
+npm --prefix app install   # needs a GitHub token for jeff-ui; see below
+npm --prefix app run app   # opens http://localhost:5177/; the timeline is at /<campaign>/timeline, the runner at /<campaign>/run[/<n>], an entity at /<campaign>/<kind>/<slug>, the lists at /<campaign>/sessions|mysteries|reputation|maps, the player guides at /players/<pc>; Ctrl+K jumps anywhere
+```
+
+`scripts/run.ts` (Node 24) starts the server, or reuses it if it's already running, so there is only ever one. `node scripts/run.ts list` shows what's running and `stop app` stops it. `npm run app` from inside `app/` does the same.
+
+`npm install` pulls the shared UI library `jeff-ui`, the private package `@jgarnerdev/jeff-ui` on GitHub Packages (pinned in `app/package.json`; `app/.npmrc` points npm at the registry). Before the first install:
+
+1. Ask Jeff for read access to the repo `JGarnerDev/jeff-ui-project`; the package shares its access.
+2. Give npm a GitHub token that can read packages. With the GitHub CLI:
+
+   ```bash
+   gh auth refresh -s read:packages
+   npm config set //npm.pkg.github.com/:_authToken "$(gh auth token)"
+   ```
+
+   This stores the token in your user `~/.npmrc`, never in the repo. Without it, the install fails on `@jgarnerdev/jeff-ui` with a 401 or 403.
+
+### Running the scripts
+
+The helper scripts in `./scripts/` are being migrated from PowerShell (`.ps1`) to Python (`.py`) so the engine runs on macOS and Linux without installing PowerShell. The migration is in progress — **during the transition the engine needs both runtimes installed:**
+
+- **[uv](https://docs.astral.sh/uv/)** — runs every `.py` script via `uv run`; provisions Python 3.14 automatically, no manual interpreter install needed.
+- **PowerShell** — runs the `.ps1` scripts not yet converted. Once all scripts are Python, this requirement goes away.
+
+The scripts table in `CLAUDE.md` lists the cross-cutting scripts and their exact invocation. Command-specific briefs are named in their command files, and map and transcription scripts in `maps/world/CLAUDE.md` and `recaps/CLAUDE.md`. Every script's header carries a `# Usage:` line.
+
+#### All platforms
+
+1. **Install [uv](https://docs.astral.sh/uv/getting-started/installation/).**
+2. **Run a `.py` script** — the same command works on Windows, macOS, and Linux:
+
+   ```text
+   uv run scripts/session-brief.py
+   ```
+
+3. **Run a `.ps1` script** (the not-yet-migrated ones) — Windows:
+
+   ```powershell
+   .\scripts\validate-refs.ps1
+   ```
+
+   macOS/Linux, via [PowerShell](https://learn.microsoft.com/powershell/scripting/install/installing-powershell):
+
+   ```bash
+   pwsh ./scripts/validate-refs.ps1
+   ```
+
+#### What changed from the `.ps1` versions
+
+The converted scripts are drop-in replacements with two surface differences:
+
+- **Invocation:** `.\scripts\foo.ps1` → `uv run scripts/foo.py`.
+- **Flags:** PowerShell's `-Name`/`-Type` style → Python's `--name`/`--type` (lowercase, double-dash). For example, `.\scripts\free-entities.ps1 -Type faction` is now `uv run scripts/free-entities.py --type faction`.
+
+Everything else is identical by design: same printed output (the slash commands parse it, so the format is preserved line-for-line), same frontmatter-only reads, same exit codes.
+
 ### Markdown formatting
 
-Entity files, commands, and docs are Markdown. A `.markdownlint.json` at the repo root defines the rules (tuned for Obsidian — long lines and frontmatter-first files are allowed). `scripts\setup-hooks.ps1` points git at `.githooks/` and installs `markdownlint-cli2@0.13.0` (the exact pin that runs on node 18). After that, a pre-commit hook auto-fixes staged `.md` files and re-stages the changes — you never format by hand. The hook is non-blocking: if a rule can't be auto-fixed (e.g. a code fence missing a language), the commit still goes through. To format the whole repo on demand: `markdownlint-cli2 --fix "*.md" "**/*.md" "!node_modules/**"`.
-
-> **Note:** `py -3.10` is the Windows Python Launcher syntax. If `py` is not available, use the full path to your Python 3.10 executable.
+Entity files, commands, and docs are Markdown. A `.markdownlint.json` at the repo root defines the rules (tuned for Obsidian — long lines and frontmatter-first files are allowed). `uv run scripts/setup-hooks.py` points git at `.githooks/` and installs `markdownlint-cli2@0.24.2`. After that, a pre-commit hook auto-fixes staged `.md` files and re-stages the changes — you never format by hand. The hook is non-blocking: if a rule can't be auto-fixed (e.g. a code fence missing a language), the commit still goes through. To format the whole repo on demand: `markdownlint-cli2 --fix "*.md" "**/*.md" "!node_modules/**"`.
 
 ### Why the semantic index?
 
@@ -50,10 +114,10 @@ The vector index adds semantic similarity search over all entity bodies. Use cas
 
 Query it directly:
 
-```powershell
-.\scripts\semantic-search.ps1 -Query "betrayal and political intrigue" -Type character -Source historian
-.\scripts\semantic-search.ps1 -Query "ancient ritual site" -Type location -Exists false -K 10
-.\scripts\semantic-search.ps1 -Query "merchant with a secret"
+```text
+uv run scripts/semantic-search.py "betrayal and political intrigue" --type character --source historian
+uv run scripts/semantic-search.py "ancient ritual site" --type location --exists false -k 10
+uv run scripts/semantic-search.py "merchant with a secret"
 ```
 
 ---
@@ -62,7 +126,7 @@ Query it directly:
 
 ### Run the Next Session
 
-```text
+```
 /session
 ```
 
@@ -71,12 +135,13 @@ This command:
 1. Reads your campaign, active act, and active mission
 2. Detects whether you're mid-mission with an open cliffhanger (continue) or at a clean break — mission complete or no active mission (transition)
 3. In transition mode, surfaces 3 narrative hooks and asks which direction
-4. Generates a session plan (opening scene, key NPCs, encounters, closing hook)
-5. Offers to write the plan as a draft in `scheduler/sessions/`
+4. Shows a numbered spine of scenes and one-line beats for you to edit by number
+5. On **go**, writes the full plan for the beats you kept, plus its flow chart, as a draft in `scheduler/sessions/`
+6. Proposes which beats are ready to commit; you approve by number
 
 ### Check Your Free Entity Pool
 
-```text
+```
 /inventory
 ```
 
@@ -88,7 +153,7 @@ Scans `./data/` and reports:
 
 ### Canonize a Played Session
 
-```text
+```
 /recap
 ```
 
@@ -99,6 +164,40 @@ After you play a session:
 3. Audits which entities should move from `data/` to `historian/`
 4. Moves the session file from `scheduler/` to `historian/`
 5. Updates PC/NPC states and campaign state
+
+### Transcribe a Recorded Session
+
+The group records sessions instead of taking notes. Drop the recording in `recaps/audio/` — a folder of per-speaker tracks (Craig-style multi-track) or a single mixed file — then:
+
+```text
+node scripts/run.ts job transcribe -- --session 26
+/transcript 26
+/recap
+```
+
+1. `transcribe.py` runs Whisper locally on the GPU and writes a `session-26.md` transcript into `recaps/transcripts/`, speaker-labeled and timestamped. Multi-track needs no speaker diarization — each file *is* a speaker. Decoding is biased toward canon names pulled from your entity frontmatter, so a villain's name doesn't come back misspelled
+2. `/transcript` digests that transcript into a matching note in `recaps/inbox/` — session notes shaped for `/recap`'s questions, with anything inferred or unclear explicitly marked
+3. `/recap` canonizes it as usual, with you resolving the marked items
+
+Audio is gitignored and stays on your machine; the transcript is committed as the record behind the canon.
+
+First run downloads the Whisper model (~3 GB) and the CUDA runtime wheels. A four-hour five-track session takes roughly 15–25 minutes on a mid-range GPU, and falls back to CPU (much slower) if CUDA isn't available.
+
+Optional: a `speakers.tsv` in the audio folder maps track filenames to real names, so Discord handles don't become speaker labels.
+
+**If two players share one microphone** (one of them is at the other's house), label that track with both names in `speakers.tsv` so no line is falsely attributed, then optionally split it by voice:
+
+```text
+node scripts/run.ts job diarize -- --session 27 --track 1-playerone --speakers "Alex (Brin),Sam (Tamsin)" --refs "26,28"
+node scripts/run.ts job transcribe -- --session 27
+```
+
+The first command embeds each already-transcribed utterance with ECAPA-TDNN and matches it to each player's voiceprint, taken from sessions where they had their own track (`--refs`). Without `--refs` it clusters the voiceprints instead and names each cluster from evidence in the room: the DM calling a player by name, and class vocabulary only one character would use. That naming step is the fragile part, which is why `--refs` is preferred. It writes a sidecar that the second command stamps onto the transcript; re-merging reads the cache, so nothing is re-decoded. Utterances too short or too ambiguous to call keep the joint label rather than a guess. First run downloads the ECAPA model (~80 MB) and a CPU torch wheel.
+
+```text
+playerone      Alex
+dmhandle       Morgan (DM)
+```
 
 ---
 
@@ -111,14 +210,15 @@ After you play a session:
 | `./meta/` | Design principles, table preferences, schemas, and decision frameworks |
 | `./scheduler/` | Active story layer — campaign doc, acts, missions, and session plans |
 | `./meta/schemas/` | Entity file templates and frontmatter specifications |
+| `./recaps/` | Session recordings pipeline — `audio/` (gitignored), `transcripts/`, and the `inbox/` of notes awaiting `/recap` |
 
 ## Story Hierarchy
 
-```text
+```
 Campaign (scheduler/campaign/*.md)
   ├── Act (scheduler/acts/*.md)
   │     ├── Mission (scheduler/missions/*.md)
-  │     │     └── Session (scheduler/sessions/*.md) ← moves to historian/ when played
+  │     │     └── Session (scheduler/sessions/<session>/*.md) ← folder moves to historian/ when played
 ```
 
 Each level references the one above and the ones below via wiki-links. When a session is played, its file moves from `scheduler/sessions/` to `historian/sessions/` with historian metadata.
@@ -189,18 +289,20 @@ Blank fields are fine — deliberate elaboration space, not gaps. Fill what you 
 
 **3. Ground it in a map *(optional, recommended)*.** Not required for `/session`, but a world map gives entities a real place and keeps travel and adjacency consistent. Map-light campaign (theater-of-the-mind, or a module's existing map)? Skip this whole step — pool entities don't *need* coordinates. Otherwise, from a blank `maps/` folder:
 
-*Layers — separate PNGs that must share identical dimensions so they register pixel-for-pixel. Higher resolution = sharper labels in tile reads; keep each file under 100MB.*
+*Layers — separate map exports that share the same dimensions so they register pixel-for-pixel. The masters are **not** committed: they're large binaries fetched on demand from a CDN. You list each layer's url once in `maps/sources.tsv` (committed), and `uv run scripts/fetch-maps.py` pulls them into `maps/world/masters/` (gitignored). Resolution is whatever you export — scripts derive cell size from each master's actual size, so there's no fixed pixel requirement. No map yet? [Inkarnate](https://inkarnate.com) is a solid browser-based maker; export, grab the `cdn2.inkarnate.com/...?disposition=attachment` url, and paste it into the manifest.*
 
-- `maps/world/world-names.png` — **base layer and source of truth.** Surface features (continents, ranges, rivers, seas) plus every *named* label; if a label's on this image, the place is canon. The one file you can't skip — drop your world image here, and match every other layer to its exact dimensions. No map yet? [Inkarnate](https://inkarnate.com) is a solid browser-based maker — export the highest-resolution PNG you can (under the 100MB ceiling).
-- `maps/world/world-sky.png` — **optional overlay** — skip if nothing's above ground. Same canvas, for geography in its own plane above the surface (floating islands, aerial realm). Separate because surface scripts read only `world-names.png`. Edited manually.
-- `maps/world/city-markers.png` — **transparent overlay**, same canvas. Red dots = cities that exist but aren't named/detailed yet ("work needed here" pins). A city "graduates" by getting a label on `world-names.png` and its dot deleted here.
+- `maps/world/masters/world-names.webp` — **base layer and source of truth.** Surface features (continents, ranges, rivers, seas) plus every *named* label; if a label's on this image, the place is canon. The one layer you can't skip.
+- `maps/world/masters/world-sky.webp` — **optional layer** — skip if nothing's above ground. A separate export for geography in its own plane above the surface (floating islands, aerial realm). Separate because surface scripts read only `world-names.webp`; tiled as `sky-*.png`.
+- `maps/world/masters/city-markers.webp` — a **flattened base+dots export**: your surface map with red dots burned in marking cities that exist but aren't named/detailed yet ("work needed here" pins). A city "graduates" by adding its label to the base map and removing its dot in Inkarnate, then re-exporting both.
 - `maps/world/city-registry.md` — stable text IDs (e.g. `C05-04a`) per undetailed marker, so you can assign/cross-reference a city before it's named.
 
-*Build the text data files from skeletons, not by hand:* `maps/world/index.md` (world data — Status, Images, **Biome Census**, tile coverage, feature positions) and `maps/world/city-registry.md` are copied from `index-template.md` / `city-registry-template.md` and filled once your layers are placed. The biome census — what biomes exist and roughly where — is captured at setup and feeds `/region` and entity generation. See `meta/new-campaign-setup.md` → Map & geography setup.
+*Add a layer:* paste its CDN url into `maps/sources.tsv`, run `uv run scripts/fetch-maps.py`, then `uv run scripts/gen-tiles.py`. Re-exported a map? Update its url, `uv run scripts/fetch-maps.py --force`, re-tile.
 
-*Tiles:* the Read tool downsamples a large image until labels are unreadable, so nothing reads the full map directly. `python scripts\gen-tiles.py` slices each layer into **nine overlapping, legible tiles** (`tiles/nw.png … se.png`, plus `markers-*.png`). Run once after placing `world-names.png`, and again after any layer edit — tiles are regenerated, never hand-edited.
+*Build the text data files from skeletons, not by hand:* `maps/world/index.md` (world data — Status, Images, **Biome Census**, tile coverage, feature positions) and `maps/world/city-registry.md` are copied from `index-template.md` / `city-registry-template.md` and filled once your layers are fetched. The biome census — what biomes exist and roughly where — is captured at setup and feeds `/region` and entity generation. See `meta/new-campaign-setup.md` → Map & geography setup.
 
-*Scale (your call):* places are addressed by a column/row grid over the map, but **what a cell represents is yours** — pick a real-world distance per cell and set it in `maps/CLAUDE.md` → Grid Scale (the template uses ~16×13 cells at 1000km each, just one campaign's choice). That scale drives `/region` travel-time and city-spacing math, so set it before detailing regions and keep the base image at full resolution.
+*Tiles:* the Read tool downsamples a large image until labels are unreadable, so nothing reads the full master directly. `uv run scripts/gen-tiles.py` slices each layer into **nine overlapping, legible tiles** (`tiles/nw.png … se.png`, plus `markers-*.png` and `sky-*.png`). **No map images are committed** — neither masters nor tiles. Cold-start a clone with `fetch-maps.py` then `gen-tiles.py`; re-run `gen-tiles.py` after any re-export. Tiles are regenerated, never hand-edited. (Trade-off: with nothing in git, a revoked CDN url leaves no fallback — re-export and update `maps/sources.tsv` if a fetch fails.)
+
+*Scale (your call):* places are addressed by a column/row grid over the map, but **what a cell represents is yours** — pick a real-world distance per cell and set it in `maps/world/CLAUDE.md` → Grid Scale (the template uses ~16×13 cells at 1000km each, just one campaign's choice). That scale drives `/region` travel-time and city-spacing math, so set it before detailing regions and keep the base image at full resolution.
 
 *Blank → populated:*
 
@@ -214,7 +316,7 @@ Blank fields are fine — deliberate elaboration space, not gaps. Fill what you 
 
 No need to map the whole campaign — one active act with a mission or two lets `/session` detect where you are (mid-mission vs. at a clean break) and surface coherent hooks.
 
-**5. Build the semantic index.** If skipped during Setup, run `py -3.10 scripts\index-entities.py` once the pool has entities — it powers callback surfacing, forgotten-entity discovery, and `/recap` contradiction checks. Re-run after bulk additions.
+**5. Build the semantic index.** If skipped during Setup, run `uv run scripts/index-entities.py` once the pool has entities — it powers callback surfacing, forgotten-entity discovery, and `/recap` contradiction checks. Re-run after bulk additions.
 
 Minimum viable prep: one active `campaign`, an active act, a handful of seeded entities. Everything else sharpens output — start thin, enrich as you play.
 
@@ -227,10 +329,11 @@ Minimum viable prep: one active `campaign`, an active act, a handful of seeded e
 
 ### After Playing
 
-1. Run `/recap` to canonize what happened
-2. Session file moves from `scheduler/` to `historian/` with play metadata
-3. Entities used are moved from `data/` to `historian/`
-4. Campaign state is updated automatically
+1. If the session was recorded, run `node scripts/run.ts job transcribe -- --session <n>` then `/transcript <n>` to turn the audio into notes
+2. Run `/recap` to canonize what happened
+3. Session file moves from `scheduler/` to `historian/` with play metadata
+4. Entities used are moved from `data/` to `historian/`
+5. Campaign state is updated automatically
 
 ---
 
@@ -263,6 +366,6 @@ For detailed procedures on:
 
 **To add a player preference:** Create a file in `meta/players/{player-name}.md` (copy `meta/players/player-template.md`)
 
-**To format Markdown:** Nothing to do — the pre-commit hook from `.\scripts\setup-hooks.ps1` auto-fixes staged `.md` on commit. Format everything on demand with `markdownlint-cli2 --fix "*.md" "**/*.md" "!node_modules/**"`
+**To format Markdown:** Nothing to do — the pre-commit hook from `uv run scripts/setup-hooks.py` auto-fixes staged `.md` on commit. Format everything on demand with `markdownlint-cli2 --fix "*.md" "**/*.md" "!node_modules/**"`
 
 **To browse the vault visually (optional):** The engine runs entirely through slash commands — no editor required. But entities use Obsidian-style frontmatter and `[[wikilinks]]`, so the repo opens cleanly as an [Obsidian](https://obsidian.md) vault or a [Foam](https://foambubble.github.io/foam/) workspace in VS Code. Either gives you a clickable graph view of the entity web. This is a nice-to-have for exploring relationships, not a setup step.

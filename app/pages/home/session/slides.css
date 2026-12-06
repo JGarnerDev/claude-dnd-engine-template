@@ -1,0 +1,33 @@
+/* Recap-slides carousel (Slides.tsx), built for screen-share: jeff-ui's Overlay with
+   the session title and Close above, the slide count below. The Stage inside grows the
+   type with the screen and fills the body; a click on it steps the deck. */
+.sr-slides-stage {
+  height: 100%;
+  display: grid;
+  grid-template-columns: minmax(0, 75rem);
+  justify-content: center;
+  align-items: center;
+  padding: 6vh 7vw;
+  cursor: pointer;
+  user-select: none;
+}
+/* One box per slide (style pass item 28): the text sits on the page in one centred
+   column, capped so lines stay readable when screen-shared on a wide display, and
+   every slide starts at the same left edge. */
+.sr-slide-title {
+  margin-bottom: var(--ui-space-5);
+}
+.sr-slide-body strong {
+  color: var(--ui-accent);
+}
+/* Tall slides auto-scroll (Slides.tsx), so the scrollbar is a faint position hint, not a control. */
+.sr-slide-body * {
+  scrollbar-width: thin;
+  scrollbar-color: var(--ui-border) transparent;
+}
+/* A bare slide (Slide.bare) has no headline and gives its body the whole stage. */
+.sr-slides-stage.is-bare {
+  padding: 2vh 2vw;
+  grid-template-columns: minmax(0, 1fr);
+  place-items: center;
+}

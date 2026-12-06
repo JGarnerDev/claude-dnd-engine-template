@@ -16,7 +16,7 @@ description: "Harvested from oysters in warm coastal shallows. Symbol of wealth 
 trade_value: high
 accessibility: restricted
 consumers:
-  - [[Jewelry and Adornments]] (high-value settings)
+  - "[[Jewelry and Adornments]] (high-value settings)"
 ---
 
 Pearl is found in coastal, ocean. Harvested from oysters in warm coastal shallows. Symbol of wealth and arcane purity.

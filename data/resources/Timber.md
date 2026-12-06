@@ -16,15 +16,15 @@ description: "Foundational construction and fuel material harvested wherever for
 trade_value: low
 accessibility: open
 consumers:
-  - [[Bows]] (staves and limbs)
-  - [[Crossbows]] (stock and arms)
-  - [[Pole Arms]] (shafts)
-  - [[Artisan Tools]] (handles and frames)
-  - [[Farming Tools]] (handles)
-  - [[Traveling Gear]] (frames and stakes)
-  - [[Candles and Torches]] (torch shafts)
-  - [[Books and Scrolls]] (paper and boards)
-  - [[Ammunition]] (arrow and bolt shafts)
+  - "[[Bows]] (staves and limbs)"
+  - "[[Crossbows]] (stock and arms)"
+  - "[[Pole Arms]] (shafts)"
+  - "[[Artisan Tools]] (handles and frames)"
+  - "[[Farming Tools]] (handles)"
+  - "[[Traveling Gear]] (frames and stakes)"
+  - "[[Candles and Torches]] (torch shafts)"
+  - "[[Books and Scrolls]] (paper and boards)"
+  - "[[Ammunition]] (arrow and bolt shafts)"
 ---
 
 Timber is found in forests, hills. Foundational construction and fuel material harvested wherever forests stand.

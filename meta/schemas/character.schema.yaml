@@ -1,0 +1,259 @@
+# character.schema.yaml -- type: character (prose: character-npc.md, character-pc.md,
+# character-antagonist.md). Extends entity.schema.yaml. Fields every subtype may use are
+# listed under `properties`; the fields and states of one subtype live in its if/then branch,
+# so a pc-only field on an npc (or the reverse) fails unevaluatedProperties.
+$schema: https://json-schema.org/draft/2020-12/schema
+title: character
+type: object
+required: [subtype, state]
+$defs:
+  session-stamp:
+    description: Number of the last played session at which this was checked.
+    type: integer
+    minimum: 1
+  npc-like:
+    description: Mandatory and optional fields shared by npc and antagonist.
+    required: [location, personality, livelihood]
+    properties:
+      state:
+        enum: [alive, dead, missing, imprisoned, transformed]
+        x-states:
+          alive: Living and active
+          dead: Deceased
+          missing: Whereabouts unknown
+          imprisoned: Captive or restrained
+          transformed: Significantly altered — undead, polymorphed, etc.
+      location:
+        description: A link to a location, or a plain note such as "unknown" or "TBD".
+        $ref: entity.schema.yaml#/$defs/text
+        x-placeholder: '"[[Location Name]]"'
+      personality: {$ref: entity.schema.yaml#/$defs/text}
+      livelihood: {$ref: entity.schema.yaml#/$defs/text}
+      disposition:
+        enum: [hostile, neutral, friendly, unknown]
+      motives: {$ref: entity.schema.yaml#/$defs/text-list}
+      voice:
+        description: Core cadence and register in one line; see meta/voice.md.
+        $ref: entity.schema.yaml#/$defs/text
+      voice_confirmed:
+        description: Last played session the voice was checked at (stamp); set by /recap.
+        $ref: '#/$defs/session-stamp'
+      stats_confirmed:
+        description: Last played session the `## Stat block` was checked at (stamp); set by
+          /recap. See meta/npc-stats.md.
+        $ref: '#/$defs/session-stamp'
+      human_detail:
+        description: One comprehensible motive, mundane habit, or thing they protect.
+        $ref: entity.schema.yaml#/$defs/text
+  ability-score:
+    type: integer
+    minimum: 1
+    maximum: 30
+  skill-modifier:
+    type: integer
+    minimum: -5
+    maximum: 20
+  spell-stats:
+    description: 'Spell save DC and spell attack modifier, as "DC 13, +5".'
+    type: string
+    pattern: '^DC \d{1,2}, [+-]\d{1,2}$'
+  affinity:
+    description: Per-target liking, -10..+10; see meta/affinity.md.
+    type: array
+    items:
+      type: string
+      pattern: '^\[\[[^\]]+\]\] \([+-]?(10|\d)\)$'
+allOf:
+  - $ref: entity.schema.yaml
+  - if:
+      properties: {subtype: {const: npc}}
+    then:
+      x-doc:
+        tags: [character, character/npc]
+        base: [aliases, importance, active, last_updated, relates_to, known_by, owner, description]
+      $ref: '#/$defs/npc-like'
+      properties:
+        charm_hook:
+          description: One flaw, habit, fear or absurdity that makes players root for them.
+          $ref: entity.schema.yaml#/$defs/text
+        sells:
+          description: Goods or services this NPC trades in, as links or plain notes.
+          $ref: entity.schema.yaml#/$defs/text-list
+          x-placeholder: ['"[[Resource or Good Name]]"']
+        affinity:
+          description: Per-target liking, integer -10..+10; see meta/affinity.md. Subject->target; absence = neutral (0)
+          $ref: '#/$defs/affinity'
+          x-placeholder: ['"[[Player Character Name]] (n)"']
+  - if:
+      properties: {subtype: {const: antagonist}}
+    then:
+      x-doc:
+        tags: [character, character/antagonist]
+        base: [aliases, importance, active, last_updated, relates_to, known_by, owner, description]
+      $ref: '#/$defs/npc-like'
+      required: [disposition]
+      properties:
+        disposition: {const: hostile}
+  - if:
+      properties: {subtype: {const: pc}}
+    then:
+      x-doc:
+        tags: [character, character/pc, 'player/  # player/jeff, player/ben, etc.']
+      required: [player, race, class, level]
+      properties:
+        state:
+          enum: [active, dead, retired, missing, transformed, away]
+          x-states:
+            active: Currently playing
+            dead: Deceased
+            retired: Out of active play by choice
+            missing: Whereabouts unknown in-world
+            transformed: Significantly altered — undead, polymorphed, etc.
+            away: Out of the story for a stretch and coming back, usually while their player DMs (on pilgrimage during their own run as DM). The body says where and why in one line. Briefs and spotlight skip them; their PC arc pauses (`meta/dm-rotation.md`)
+        tags:
+          contains: {pattern: '^player/'}
+        player:
+          description: Links to meta/players/{name}.md.
+          $ref: entity.schema.yaml#/$defs/link
+          x-placeholder: '"[[meta/players/player-name]]"'
+        homeland:
+          $ref: entity.schema.yaml#/$defs/link
+          x-placeholder: '"[[Location Name]]"'
+        motivation: {$ref: entity.schema.yaml#/$defs/text}
+        secrets: {$ref: entity.schema.yaml#/$defs/text-list}
+        affinity:
+          description: Per-target liking, integer -10..+10; see meta/affinity.md. Subject->target; absence = neutral (0)
+          $ref: '#/$defs/affinity'
+          x-placeholder: ['"[[Character Name]] (n)"']
+        level_confirmed:
+          description: Last played session the level was checked at (stamp); see scripts/party-status.py.
+          $ref: '#/$defs/session-stamp'
+        abilities:
+          description: The six ability scores from the character sheet; checked with the level
+            (`level_confirmed`). The player guide draws them as a radar chart.
+          type: object
+          required: [str, dex, con, int, wis, cha]
+          additionalProperties: false
+          properties:
+            str: {$ref: '#/$defs/ability-score'}
+            dex: {$ref: '#/$defs/ability-score'}
+            con: {$ref: '#/$defs/ability-score'}
+            int: {$ref: '#/$defs/ability-score'}
+            wis: {$ref: '#/$defs/ability-score'}
+            cha: {$ref: '#/$defs/ability-score'}
+          x-placeholder: "\n  str: 10\n  dex: 10\n  con: 10\n  int: 10\n  wis: 10\n  cha: 10"
+        skills:
+          description: All 18 skill modifiers from the character sheet, proficiency and
+            expertise included; checked with the level (`level_confirmed`). The player guide
+            draws them as a radar chart grouped by ability.
+          type: object
+          required: [athletics, acrobatics, sleight_of_hand, stealth, arcana, history,
+            investigation, nature, religion, animal_handling, insight, medicine, perception,
+            survival, deception, intimidation, performance, persuasion]
+          additionalProperties: false
+          properties:
+            athletics: {$ref: '#/$defs/skill-modifier'}
+            acrobatics: {$ref: '#/$defs/skill-modifier'}
+            sleight_of_hand: {$ref: '#/$defs/skill-modifier'}
+            stealth: {$ref: '#/$defs/skill-modifier'}
+            arcana: {$ref: '#/$defs/skill-modifier'}
+            history: {$ref: '#/$defs/skill-modifier'}
+            investigation: {$ref: '#/$defs/skill-modifier'}
+            nature: {$ref: '#/$defs/skill-modifier'}
+            religion: {$ref: '#/$defs/skill-modifier'}
+            animal_handling: {$ref: '#/$defs/skill-modifier'}
+            insight: {$ref: '#/$defs/skill-modifier'}
+            medicine: {$ref: '#/$defs/skill-modifier'}
+            perception: {$ref: '#/$defs/skill-modifier'}
+            survival: {$ref: '#/$defs/skill-modifier'}
+            deception: {$ref: '#/$defs/skill-modifier'}
+            intimidation: {$ref: '#/$defs/skill-modifier'}
+            performance: {$ref: '#/$defs/skill-modifier'}
+            persuasion: {$ref: '#/$defs/skill-modifier'}
+        ac:
+          description: Armor class from the character sheet, in the PC's usual gear; checked with
+            the level (`level_confirmed`). The player guide shows it under the abilities chart.
+          type: integer
+          minimum: 1
+          maximum: 40
+          x-placeholder: 10
+        saves:
+          description: The six saving throw modifiers from the character sheet, proficiency
+            included; checked with the level (`level_confirmed`). The player guide shows them
+            under the abilities chart.
+          type: object
+          required: [str, dex, con, int, wis, cha]
+          additionalProperties: false
+          properties:
+            str: {$ref: '#/$defs/skill-modifier'}
+            dex: {$ref: '#/$defs/skill-modifier'}
+            con: {$ref: '#/$defs/skill-modifier'}
+            int: {$ref: '#/$defs/skill-modifier'}
+            wis: {$ref: '#/$defs/skill-modifier'}
+            cha: {$ref: '#/$defs/skill-modifier'}
+          x-placeholder: "\n  str: 0\n  dex: 0\n  con: 0\n  int: 0\n  wis: 0\n  cha: 0"
+        spellcasting:
+          description: Spell save DC and spell attack modifier per casting ability, as the sheet
+            prints them, keyed by ability ("DC 13, +5"; the DC is always the attack + 8). One entry per
+            ability the PC casts with (Warlock CHA plus Magic Initiate WIS); leave it out for a
+            non-caster. Monk focus DCs don't go here. The player guide shows them beside AC.
+          type: object
+          minProperties: 1
+          additionalProperties: false
+          properties:
+            str: {$ref: '#/$defs/spell-stats'}
+            dex: {$ref: '#/$defs/spell-stats'}
+            con: {$ref: '#/$defs/spell-stats'}
+            int: {$ref: '#/$defs/spell-stats'}
+            wis: {$ref: '#/$defs/spell-stats'}
+            cha: {$ref: '#/$defs/spell-stats'}
+          x-placeholder: "\n  cha: \"DC 13, +5\""
+        spotlight:
+          description: low = tactics-first player, never flagged overdue (meta/character-focus.md).
+          enum: [normal, low]
+          x-placeholder: normal
+        spotlight_hooks:
+          description: Queryable backstory, values and goal material that /session surfaces; each hook is a one-line story hook (a fear, wound, goal, unresolved thread).
+          type: array
+          items:
+            type: object
+            required: [hook, status]
+            additionalProperties: false
+            properties:
+              hook: {$ref: entity.schema.yaml#/$defs/text}
+              status: {enum: [open, seeded, paid]}
+          x-placeholder: ["hook: \"\"\nstatus: open | seeded | paid"]
+properties:
+  type: {const: character}
+  subtype:
+    enum: [npc, pc, antagonist]
+  background: {$ref: entity.schema.yaml#/$defs/text}
+  race:
+    description: A link to a race entry, or a plain note.
+    $ref: entity.schema.yaml#/$defs/text
+  class:
+    description: A link to a class entry, or a plain note (multiclass, subclass, "Unknown").
+    $ref: entity.schema.yaml#/$defs/text
+  level:
+    description: Integer, 1-20.
+    type: integer
+    minimum: 1
+    maximum: 20
+  pronouns:
+    description: E.g. "they/them".
+    $ref: entity.schema.yaml#/$defs/text
+  goals: {$ref: entity.schema.yaml#/$defs/text-list}
+  allies:
+    $ref: entity.schema.yaml#/$defs/annotated-links
+    x-placeholder: ['"[[Character or Faction Name]] (nature of relationship)"']
+  enemies:
+    $ref: entity.schema.yaml#/$defs/annotated-links
+    x-placeholder: ['"[[Character or Faction Name]] (nature of conflict)"']
+  family:
+    description: Relatives, as annotated links or plain notes for people with no entry.
+    $ref: entity.schema.yaml#/$defs/text-list
+    x-placeholder: ['"[[Character Name]] (relation)"']
+  character_sheet:
+    description: Path to a sheet file, an external link, or an inline summary.
+    $ref: entity.schema.yaml#/$defs/text
+unevaluatedProperties: false

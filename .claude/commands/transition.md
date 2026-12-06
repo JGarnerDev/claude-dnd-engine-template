@@ -1,72 +1,82 @@
-Guide a campaign transition — from the current campaign to a new homebrew world.
+---
+description: "Guide a campaign season-swap (the group's campaigns alternate). Also auto-triggered by swap language."
+---
 
-Do not begin this flow until the DM explicitly confirms the transition is happening. Ask one clarifying question at a time. Do not write anything without confirmation at each step.
+Guide a campaign season-swap — pausing the current campaign and (re)activating the other. Campaigns alternate like TV seasons; the party persists across both worlds and shifts between them via a shallow in-narrative device. A swap is never final: the paused campaign resumes in a later season.
+
+Do not begin this flow until the DM explicitly confirms the swap is happening. Ask one clarifying question at a time. Do not write anything without confirmation at each step.
+
+**Engine role by campaign** (affects what this flow scaffolds; each campaign's role: `meta/campaigns.md`):
+
+- **Record-only** — its DM plans sessions outside this repo; here it is `/recap` → historian only. Swapping *into* one means no scheduler planning artifacts to build.
+- **Full engine** — the active DM plans here (`/session`, scheduler acts/missions) plus records. Swapping *into* one means scaffolding/reactivating its scheduler layer.
 
 ---
 
-## Phase 1 — Confirm and Name
+## Phase 1 — Confirm Direction
 
 Ask:
 
-1. "Confirmed — are we doing the transition now, or just planning ahead?"
-2. If now: "What's the name of the new world or campaign? (Can be a placeholder if unnamed yet.)"
+1. "Confirmed — swapping now, or just planning ahead?"
+2. "Which way — which campaign are we pausing, and which are we starting or resuming?"
+3. If entering a new world for the first time: "What's the name of the new world? (Placeholder is fine.)"
+4. If entering a world whose next DM differs from the `dm:` on its campaign file (a world's DM may rotate): say so, finish this swap, then run `/handover` for the rotation (`meta/dm-rotation.md`).
 
 Wait for answers before continuing.
 
 ---
 
-## Phase 2 — Audit What Crosses Over
+## Phase 2 — Party and Carry-Over
 
-Read `historian/characters/pcs/` — list all PCs and companions. Ask the DM:
+The party of characters **persists by default** — the roster carries across every swap. Do not retag or move PCs/companions unless the DM explicitly says one stays behind, dies, or leaves the party in the narrative.
 
-> "These characters are crossing over to the new world. Anyone staying behind, dying in the transition, or getting left in the old campaign?"
+Read `historian/characters/pcs/` — list PCs and companions so the DM can confirm the roster. Ask:
 
-Also ask:
+> "Same party carries over, yes? Anyone staying behind, dying in the swap, or being left in the world we're pausing?"
 
-> "Any NPCs, items, or factions from the old campaign explicitly coming with the party? List them and I'll update their tags."
+Then ask about non-party carry-over:
 
-Wait for the DM's response. Note which entities cross over vs. stay tagged to the old campaign.
+> "Any NPCs, items, or factions from the paused world explicitly coming with the party? List them and I'll update their tags."
+
+Wait for the DM's response. Note party exceptions and any entities crossing over.
 
 ---
 
 ## Phase 3 — Update Tags
 
-For each entity confirmed as crossing over:
+For the party PCs and companions: leave their tags alone (they belong to no single world) unless Phase 2 flagged an exception.
 
-- Remove the old `campaign: <old-name>` tag and replace with `campaign: <new-name>` (or remove tag entirely if campaign-agnostic)
+For each non-party entity confirmed as crossing over:
+
+- Set `campaign:` to the world being entered (or remove the tag entirely if it is genuinely campaign-agnostic now)
 
 For each entity staying behind:
 
-- Leave the old `campaign: <old-name>` tag unchanged
+- Leave its existing `campaign:` tag unchanged
 
-For the party PCs and companions confirmed as crossing: update their historian files now. Show the DM the list of changes before writing.
-
----
-
-## Phase 4 — Update Campaign File
-
-Campaign files live in `scheduler/campaign/` — one per campaign. Read both the concluding campaign file (`state: active`) and the successor file (`state: draft`). Propose updates:
-
-- Concluding campaign: `state` → `completed` and `active` → `false`, then move to `historian/campaign/` (create the folder on first use — read `meta/graph-settings.md` before adding it, and work with the DM to fill the historian-side fields as they start using them)
-- Successor campaign: `state` → `active` and `active` → `true` (both fields must flip — scripts key on `state`, but the `active` boolean exists in the frontmatter and must not contradict it)
-- Successor `description` → brief new world premise (ask DM for 1–2 sentences)
-- Successor `tone`, `themes` → ask if these are changing or carrying over. **Tone reset:** before writing these, read `meta/worldbuilding.md`'s "What to Avoid" list — it explicitly forbids a prior campaign's genre bleeding forward (the old campaign is a chapter, not the world's identity). Check the proposed tone/themes against every avoid-list item and flag any carry-over that violates one.
-- Reset or archive active act/mission references
-
-Do not write until DM approves the proposed content.
+Show the DM the list of changes before writing.
 
 ---
 
-## Phase 5 — Scaffold New Act
+## Phase 4 — Swap Campaign States
 
-Create a new Act 1 placeholder in `scheduler/acts/` for the new campaign. Use the same placeholder structure as a standard Act 1, with fields for the DM to fill in:
+Campaign files live in `scheduler/campaign/` — one per campaign, exactly one `state: active` at a time. Read both the outgoing file (`state: active`) and the incoming file. Propose:
 
-- `central_conflict: TBD`
-- `goal: TBD`
-- `opening_state: TBD`
-- `closing_state: TBD`
+- **Outgoing campaign** → `state: paused` and `active: false`. **Leave it in `scheduler/campaign/`** — it resumes next season; do NOT move it to `historian/`. (Only move a campaign to `historian/campaign/` if the group declares it permanently, narratively concluded — a rare event, not a routine swap.)
+- **Incoming campaign** → `state: active` and `active: true` (both fields must flip — scripts key on `active`, but `state` must not contradict it). If it was `paused` from a prior season, this simply resumes it.
+- If entering a new world for the first time: set `description` → brief premise (ask DM for 1–2 sentences), and `tone`/`themes` → ask if new or carried. **Tone reset:** before writing these, read `meta/worldbuilding.md`'s "What to Avoid" list — one world's tone must not bleed into another. Flag any carry-over that violates an avoid-list item.
 
-Ask the DM: "Should I create the new Act 1 scaffold now, or wait until you're ready to fill it in?"
+Do not write until the DM approves the proposed content.
+
+---
+
+## Phase 5 — Scheduler Layer
+
+The scheduler planning layer (`scheduler/acts/`, `scheduler/missions/`, `scheduler/sessions/`) only ever holds artifacts for **full-engine** campaigns — record-only ones are planned outside this repo.
+
+- **Swapping into a record-only campaign:** nothing to scaffold. If the paused campaign's acts/missions/sessions are sitting in the scheduler mid-arc, confirm with the DM whether to leave them in place (they resume when it returns) — do not delete them.
+- **Swapping into a full-engine campaign (first time):** create a new Act 1 placeholder in `scheduler/acts/` with fields for the DM to fill (`central_conflict: TBD`, `goal: TBD`, `opening_state: TBD`, `closing_state: TBD`). Ask: "Create the Act 1 scaffold now, or wait until you're ready to fill it in?"
+- **Swapping into a full-engine campaign (resuming):** its prior acts/missions should already be in the scheduler — confirm they're intact rather than re-scaffolding.
 
 ---
 
@@ -74,10 +84,10 @@ Ask the DM: "Should I create the new Act 1 scaffold now, or wait until you're re
 
 After all file changes are confirmed and written:
 
-1. Remind the DM to rebuild the semantic index: `py -3.10 scripts\index-entities.py`
-2. Summarize what changed: entities retagged, campaign file updated, new act scaffolded
-3. Note any old-campaign entities the DM flagged as potential crossovers but left unresolved — list them as open items
+1. Remind the DM to rebuild the semantic index: `uv run scripts/index-entities.py`
+2. Summarize what changed: campaign states swapped, any entities retagged, scheduler layer scaffolded/left-in-place
+3. Note any entities the DM flagged as potential crossovers but left unresolved — list them as open items
 
 ---
 
-**Throughout:** Never write silently. Each phase ends with a confirmation before the next begins. The DM may pause mid-transition and resume later — that's fine.
+**Throughout:** Never write silently. Each phase ends with a confirmation before the next begins. The DM may pause mid-swap and resume later — that's fine.

@@ -1,3 +1,8 @@
+---
+description: "Detail a region of the world map: geography analysis, draft document, entity anchoring, city questionnaires."
+argument-hint: "[--region <name>] [--draft <file>] [--city <n>]"
+---
+
 Detail a region of the world map — from geographic markers to draft document to player questionnaires.
 
 ---
@@ -19,7 +24,7 @@ When in doubt: look at the map again.
 **Arguments:**
 
 - `--region <name>` — region name used for file naming (kebab-case); prompted if missing
-- `--draft <file>` — skip Phases 1–3; run `.\scripts\region-brief.ps1 -Region <file>` to restore context, then resume at Phase 4 or later
+- `--draft <file>` — skip Phases 1–3; run `uv run scripts/region-brief.py --region <file>` to restore context, then resume at Phase 4 or later
 - `--city <n>` — jump directly to Phase 7 for a single numbered city questionnaire
 
 ---
@@ -30,15 +35,15 @@ Check `maps/world/` for the world map image before asking the DM to share one �
 
 **If no region map is on disk, attempt an automatic crop before asking the DM:**
 
-```powershell
-.\scripts\map-crop.ps1 -Feature "<region-name>" -Markers
+```text
+uv run scripts/map-crop.py --feature "<region-name>" --markers
 ```
 
 - If the feature is in the index, this saves a permanent crop to `maps/locations/<slug>-map.png` (base) and `maps/locations/<slug>-markers.png` (city markers). Use both as the region reference.
 - If the feature is not in the index, fall back to a relevant world tile (see `maps/world/index.md`). Also read the corresponding `tiles/markers-{name}.png` for dot coverage. If the tile lacks sufficient detail, run a temp crop by col/row bounds:
 
-  ```powershell
-  .\scripts\map-crop.ps1 -ColMin <n> -ColMax <n> -RowMin <n> -RowMax <n> -Markers -Temp
+  ```text
+  uv run scripts/map-crop.py --col-min <n> --col-max <n> --row-min <n> --row-max <n> --markers --temp
   ```
 
   Then read `maps/world/temp-crop.png` and `maps/world/temp-markers.png`, then delete both.
@@ -55,8 +60,8 @@ Identify where the region sits. Ask the DM to point it out (grid column/row, or 
 
 **Step 1b — Run world context script.**
 
-```powershell
-.\scripts\region-world-context.ps1 -Col <n> -Row <n>
+```text
+uv run scripts/region-world-context.py --col <n> --row <n>
 ```
 
 This outputs climate band, wind/moisture rules, coast type expectations, a water body checklist, and any known world entities near that position.
@@ -84,8 +89,8 @@ They may want: city locations, trade routes, wilderness areas, political borders
 
 **If the markers crop revealed red dots**, get an exact count:
 
-```powershell
-.\scripts\count-markers.ps1 -ColMin <n> -ColMax <n> -RowMin <n> -RowMax <n>
+```text
+uv run scripts/count-markers.py --col-min <n> --col-max <n> --row-min <n> --row-max <n>
 ```
 
 Then look up each dot's position in `maps/world/city-registry.md` by matching approximate col/row — surface the registry IDs alongside the count. These IDs are the stable references players use to claim and cross-reference cities before any names exist.
@@ -97,7 +102,7 @@ If no markers layer is available and the region map has no clear markers, sugges
 Once scope and markers are confirmed, **establish scale:**
 
 - Estimate how many world-map grid squares the region covers by comparing the region image to the world map grid. A rough fraction (0.25, 0.5, 1.0) is enough.
-- Run: `.\scripts\region-scale.ps1 -SpanGrids <n> -WaterBody <sea|river|both|none> -Locations <marker count>`
+- Run: `uv run scripts/region-scale.py --span-grids <n> --water-body <sea|river|both|none> --locations <marker count>`
 - State the result: *"This region is roughly [X]km across. Nearest-neighbor cities are approximately [Y] days apart on foot / [Z] days by ship."* This informs questionnaire questions and diplomatic feasibility.
 
 Do not proceed until the DM has confirmed scope, markers, and scale.
@@ -125,9 +130,9 @@ After analysis, state the working labels and marker count with a brief summary o
 
 Before writing, run:
 
-- `.\scripts\free-entities.ps1 -Type resource` — note player-contributed resources; attach to cities whose terrain plausibly produces them
-- `.\scripts\free-entities.ps1 -Type faction` — note player-contributed factions; attach to cities whose role or terrain fits their interest
-- `.\scripts\free-entities.ps1 -Type location` — note player-contributed regions or wilderness areas that overlap geographically
+- `uv run scripts/free-entities.py --type resource` — note player-contributed resources; attach to cities whose terrain plausibly produces them
+- `uv run scripts/free-entities.py --type faction` — note player-contributed factions; attach to cities whose role or terrain fits their interest
+- `uv run scripts/free-entities.py --type location` — note player-contributed regions or wilderness areas that overlap geographically
 
 Reference these inline when suggesting resources and diplomatic context. Use `[[EntityName]]` wikilink syntax. Label player-contributed entities: *([player]'s resource)*. Do not force a fit.
 
@@ -153,7 +158,7 @@ Write `data/locations/regions/{region}.md`.
 
 5. **Military Overview** — brief relative ranking of all locations by defensive/offensive capacity. One line per location. Derive entirely from terrain and resource access.
 
-6. **Open questions** — things geography can't answer that questionnaires will resolve (region name, political structure, non-human presence, Whatwill activity, etc.)
+6. **Open questions** — things geography can't answer that questionnaires will resolve (region name, political structure, non-human presence, etc.)
 
 Do not invent proper nouns (city names, faction names, NPC names). Use working labels and numbered markers only. Naming belongs to the DM and players.
 
@@ -184,19 +189,19 @@ Apply all corrections before moving on. Do not proceed to Phase 6 until the DM c
 
 Run:
 
-```powershell
-.\scripts\free-entities.ps1 -Type character
-.\scripts\free-entities.ps1 -Type faction
-.\scripts\free-entities.ps1 -Type event
-.\scripts\contribution-balance.ps1
+```text
+uv run scripts/free-entities.py --type character
+uv run scripts/free-entities.py --type faction
+uv run scripts/free-entities.py --type event
+uv run scripts/contribution-balance.py
 ```
 
 **Scope:** Phase 6 covers NPCs, factions, and events only. Do NOT re-anchor resources — those were handled in Phase 4. If a resource was already attached in Phase 4, carry it forward; do not list it again as a candidate entity.
 
 For each location in the draft, run semantic search on the location's geographic role and terrain description to surface non-obvious pool fits:
 
-```powershell
-.\scripts\semantic-search.ps1 -Query "<location role and terrain description>" -K 6
+```text
+uv run scripts/semantic-search.py "<location role and terrain description>" -k 6
 ```
 
 Treat results with score > 0.35 as additional anchoring candidates. Then also scan the free-entities output directly for:
@@ -207,7 +212,7 @@ Treat results with score > 0.35 as additional anchoring candidates. Then also sc
 
 Combine both sources — semantic results for thematic fit, free-entities output for explicit type filtering.
 
-Prioritize player-contributed entities. Flag if one player's material dominates the anchoring candidates — include the contribution balance output. Flag if any player has no pool at all and note that their entities can't be balanced here.
+Prioritize player-contributed entities. Flag if one player's material dominates the anchoring candidates — include the contribution balance output. Flag any player with no pool at all and note that their entities can't be balanced here.
 
 Attach suggestions inline in the draft as a new section per location:
 
@@ -244,13 +249,13 @@ Format: plain markdown, no YAML, no schema jargon. Suitable to paste into Discor
 
 **Include the registry ID at the top of each questionnaire** — look it up in `maps/world/city-registry.md` by the city's col/row position. Add it as a one-liner before the first question:
 
-```text
+```markdown
 **Registry ID:** C##-##x — this is your city's stable reference until it has a name.
 ```
 
 Players use this ID to cross-reference each other's cities before either has a name. When ingested, the ID travels into the entity's `aliases:` field.
 
-Write to `questionnaires/{region}-city-{n}.md`. Report all paths when done.
+Write to `questionnaires/{region}/cities/city-{n}.md`. Report all paths when done. *(`region-brief.py` also counts the older flat `{region}-city-{n}.md` spelling, found recursively.)*
 
 After reporting paths, add one closing line: when a player returns a filled questionnaire, the DM just pastes it (or drops the file back) — the `CLAUDE-INGEST` block triggers ingestion automatically, no command needed.
 

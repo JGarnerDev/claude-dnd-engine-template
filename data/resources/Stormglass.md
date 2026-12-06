@@ -16,7 +16,7 @@ description: "Glass formed when lightning fuses airborne silica in high-altitude
 trade_value: high
 accessibility: hidden
 depends_on:
-  - [[Sand]] (silica base fused by lightning)
+  - "[[Sand]] (silica base fused by lightning)"
 ---
 
 Stormglass is found in high altitude, mountain peaks. Glass formed when lightning fuses airborne silica in high-altitude storms. Conducts electrical magic perfectly.

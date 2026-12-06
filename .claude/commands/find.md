@@ -1,3 +1,8 @@
+---
+description: "Find campaign entities by semantic similarity. Pure search: no generation, no file writes."
+argument-hint: "<query> [--type <type>] [--subtype <sub>] [--source historian|data|scheduler] [--exists true|false] [-k <n>]"
+---
+
 Find campaign entities by semantic similarity. Pure RAG query — no generation, no file writes.
 
 **Arguments:**
@@ -13,8 +18,8 @@ Find campaign entities by semantic similarity. Pure RAG query — no generation,
 
 ## Phase 1 — Run Query
 
-```powershell
-.\scripts\semantic-search.ps1 -Query "<query>" [-Type <type>] [-Subtype <subtype>] [-Source <source>] [-Exists <exists>] [-K <k>]
+```text
+uv run scripts/semantic-search.py "<query>" [--type <type>] [--subtype <subtype>] [--source <source>] [--exists <exists>] [-k <k>]
 ```
 
 ---

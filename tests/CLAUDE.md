@@ -8,7 +8,7 @@ A command audit executes (or dry-runs) a slash command and measures it against i
 
 - **Gaps** — instructions in the command doc that are ambiguous, dead (never trigger), or missing
 - **Token inefficiencies** — full-body reads where frontmatter suffices, manual reads where a script exists, re-reads of meta files, scope creep past 1 hop
-- **Script candidates** — repeated multi-file read patterns that should collapse into one PowerShell script
+- **Script candidates** — repeated multi-file read patterns that should collapse into one script
 - **Interaction friction** — unnecessary questions to the user, missing checkpoints, unclear output
 
 ## Folder Layout
@@ -43,7 +43,7 @@ Persona roster — each targets a distinct bug class:
 If an audit needs frozen sample entities, put them in `commands/<command>/fixtures/`. Constraints:
 
 - Fixture filenames must not collide with any real entity name in `data/`, `historian/`, or `scheduler/` — prefix with `fixture-`.
-- Fixtures are excluded from `validate.ps1` and the semantic index. Never link to a fixture from real campaign files.
+- Fixtures are excluded from `validate.py` and the semantic index. Never link to a fixture from real campaign files.
 
 ## Spec Template
 

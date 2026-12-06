@@ -16,16 +16,16 @@ description: "The backbone of weapons, tools, and armor. Found in veins across m
 trade_value: low
 accessibility: open
 consumers:
-  - [[Bladed Weapons]] (primary metal input)
-  - [[Blunt Weapons]] (primary metal input)
-  - [[Pole Arms]] (tips and fittings)
-  - [[Chain Mail]] (ring material)
-  - [[Plate Armor]] (plate material)
-  - [[Crossbows]] (hardware)
-  - [[Artisan Tools]] (metal components)
-  - [[Farming Tools]] (blades and heads)
-  - [[Cookware]] (pots and implements)
-  - [[Ammunition]] (arrowheads and bolt tips)
+  - "[[Bladed Weapons]] (primary metal input)"
+  - "[[Blunt Weapons]] (primary metal input)"
+  - "[[Pole Arms]] (tips and fittings)"
+  - "[[Chain Mail]] (ring material)"
+  - "[[Plate Armor]] (plate material)"
+  - "[[Crossbows]] (hardware)"
+  - "[[Artisan Tools]] (metal components)"
+  - "[[Farming Tools]] (blades and heads)"
+  - "[[Cookware]] (pots and implements)"
+  - "[[Ammunition]] (arrowheads and bolt tips)"
 ---
 
 Iron Ore is found in mountains, hills. The backbone of weapons, tools, and armor. Found in veins across most highland terrain.

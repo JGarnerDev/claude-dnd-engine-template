@@ -1,3 +1,8 @@
+---
+description: "Surface rumors from the pool as session-opener or tavern-talk flavor. Read-only."
+argument-hint: "[count] [theme]"
+---
+
 Surface a rumor — a quick session-opener or tavern-talk beat pulled from the rumor pool. Read-only flavor tool; no entity creation, no file writes.
 
 **Arguments (all optional):**
@@ -15,17 +20,17 @@ Output is **text only**. Surfacing a rumor does not consume it — the pool enti
 
 ## Phase 1 — Pull from the Pool
 
-```powershell
-.\scripts\inventory-brief.ps1 -Type rumor
+```text
+uv run scripts/inventory-brief.py --type rumor
 ```
 
 If a theme was given, also rank by relevance:
 
-```powershell
-.\scripts\semantic-search.ps1 -Query "<theme>" -Type rumor -K 5
+```text
+uv run scripts/semantic-search.py "<theme>" --type rumor -k 5
 ```
 
-Respect campaign separation: skip rumors tagged for a campaign other than the active one, and vice versa. Untagged rumors are always eligible.
+Respect campaign separation: skip rumors tagged with another campaign's `campaign:` value. Untagged rumors are always eligible.
 
 ## Phase 2 — Present
 
